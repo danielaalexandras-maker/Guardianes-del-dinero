@@ -1,70 +1,150 @@
-const STORAGE_KEY = "guardianesDinero_v1";
-const defaultState = {student:null,completed:[],points:0,attempts:0,lastResult:null,posts:{},savings:{goal:50000,saved:0}};
-let state = loadState();
-let currentUnit = "money";
-let currentActivity = "shop";
-let quizTimer = null, quizSeconds = 1200, quizAnswers = {};
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const STORAGE = 'guardianesDineroV1';
+  const defaultState = {name:'', completed:[], stars:0, reflections:{}, quizAttempts:{quiz1:0,quiz2:0}, quizBest:{}};
+  let state = {...defaultState};
+  try { state = {...defaultState, ...JSON.parse(localStorage.getItem(STORAGE) || '{}')}; } catch(e) {}
+  const save = () => { try { localStorage.setItem(STORAGE, JSON.stringify(state)); } catch(e) {} updateProgress(); };
+  const money = n => '$' + Number(n).toLocaleString('es-CO');
+  const toast = msg => { const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); };
+  const completedTotal = () => state.completed.length;
+  function updateProgress(){
+    const total=9, done=Math.min(completedTotal(),total), pct=Math.round(done/total*100);
+    $('#progressPercent').textContent=pct+'%'; $('#progressBar').style.width=pct+'%';
+    $('#completedCount').textContent=done; $('#starCount').textContent=state.stars;
+    $$('.mark-complete').forEach(b=>{if(state.completed.includes(b.dataset.complete)){b.textContent='Completado ✓';b.classList.add('completed-btn');}});
+  }
+  function showPage(name){
+    const id=name==='inicio'?'inicio':name;
+    $$('.page').forEach(p=>p.classList.toggle('active-page',p.id==='page-'+id));
+    $$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.nav===id || (id==='tema1'&&a.dataset.nav==='tema1') || (id==='tema2'&&a.dataset.nav==='tema2')));
+    const labels={inicio:'Inicio',ruta:'Ruta de aprendizaje',tema1:'Descubriendo el dinero',tema2:'Lo necesito o lo quiero',evaluaciones:'Evaluaciones',recursos:'Biblioteca de recursos'};
+    $('#pageCrumb').textContent=labels[id]||'Inicio';
+    $('#sidebar').classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function route(){
+    const hash=(location.hash||'#inicio').slice(1);
+    const valid=['inicio','ruta','tema1','tema2','evaluaciones','recursos'];
+    showPage(valid.includes(hash)?hash:'inicio');
+  }
+  window.addEventListener('hashchange',route); route();
+  $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 
-function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")}}catch(e){return {...defaultState}}}
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));updateProgress();updateProfile()}
-function money(n){return "$"+Number(n).toLocaleString("es-CO")}
-function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById("view-"+name).classList.add("active");document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===name));document.getElementById("topNav").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});if(name==="course")renderLesson();if(name==="activities")renderActivity();if(name==="evaluation")updateAttemptInfo()}
-function openRegister(){document.getElementById("registerModal").classList.add("show")}
-function closeRegister(){document.getElementById("registerModal").classList.remove("show")}
-function updateProfile(){if(state.student){document.getElementById("headerAvatar").textContent=state.student.avatar;document.getElementById("headerName").textContent=state.student.name;document.getElementById("progressAvatar").textContent=state.student.avatar;document.getElementById("progressGreeting").textContent="¡Vamos, "+state.student.name+"!";}}
-function updateProgress(){const total=2,done=state.completed.length,pct=Math.round(done/total*100);document.getElementById("progressBar").style.width=pct+"%";document.getElementById("progressPercent").textContent=pct+"%";document.getElementById("progressText").textContent=done+" de "+total+" estaciones completadas · "+state.points+" puntos"}
-function markComplete(unit){if(!state.completed.includes(unit)){state.completed.push(unit);state.points+=20;saveState();toast("¡Excelente! Ganaste 20 puntos ⭐")}else toast("¡Esta estación ya está completada!")}
-function openUnit(unit){currentUnit=unit;showView("course");document.querySelectorAll(".unit-link").forEach(b=>b.classList.toggle("selected",b.dataset.unit===unit));renderLesson()}
-const lessonData={
- money:{icon:"🪙",tag:"TEMA 1 · MÓDULO 1",title:"Descubriendo el mundo del dinero",intro:"¡Bienvenidos, pequeños guardianes del dinero! En esta aventura aprenderemos qué es el dinero, para qué sirve, cómo surgió y por qué es importante en nuestra vida cotidiana.",sections:[
- ["¿Qué es el dinero?","El dinero es un medio que utilizamos para comprar productos y pagar servicios que necesitamos o deseamos, como alimentos, ropa, juguetes y transporte. Lo podemos encontrar en monedas, billetes y también de forma digital."],
- ["¿Cómo sabemos que el dinero tiene un valor?","El dinero tiene valor porque las personas lo aceptamos y lo utilizamos para intercambiarlo por productos y servicios. Por ejemplo, cuando entregamos $2.000 para comprar un dulce, utilizamos el dinero para obtener algo."],
- ["¿Cómo se descubre su valor?","A lo largo de la historia, las comunidades utilizaron diferentes elementos para intercambiar productos, como semillas, alimentos y metales. Con el tiempo surgieron las monedas, los billetes y las formas de dinero digital."],
- ["¡Un dato interesante!","No todos los billetes y monedas tienen el mismo valor. Por ejemplo, un billete de $50.000 representa una cantidad mayor que uno de $2.000."],
- ["¿Qué es ahorrar?","Ahorrar es guardar una parte del dinero que recibimos o tenemos, en lugar de gastarlo todo. Podemos guardarlo en una alcancía o en un lugar seguro para utilizarlo más adelante y cumplir nuestras metas."],
- ["¿Por qué es importante ahorrar?","Ahorrar nos ayuda a cumplir nuestros sueños, estar preparados cuando surge una necesidad, evitar gastos innecesarios, organizar nuestro dinero y desarrollar buenos hábitos."],
- ["¿Qué es planificar nuestro dinero?","Planificar significa organizarlo y decidir con anticipación cómo lo vamos a utilizar: cuánto tenemos, qué necesitamos comprar, cuánto queremos ahorrar y qué podemos dejar para después."],
- ["¡Pongamos en práctica lo aprendido!","Si recibes $10.000, puedes decidir guardar $3.000 en tu alcancía y utilizar los $7.000 restantes. Si recibes $20.000, piensa cómo distribuirías el dinero entre gastos, ahorro y una meta."]
- ],resources:[["🎬 Ver video: ¡Descubramos juntos el mundo del dinero!","https://drive.google.com/file/d/1-pIJEC9go4-w5Z4NiEkN0S3AWVj9hJO8/view?usp=sharing"],["📖 Lectura: ¡El gran viaje del dinero!","https://revistas.umariana.edu.co/unimar/article/view/908/pdf_23"],["📚 Material bibliográfico complementario","https://repository.unipiloto.edu.co/server/api/core/bitstreams/5292d5b3-fcc2-4db9-b3f7-c66203456756/content"],["📖 Lectura de apoyo al ahorro y planificación","https://drive.google.com/file/d/1U3cMlJJ-GN0dWF0wzVs4UcUMDAvq4RtX/view?usp=sharing"],["📚 Documento adaptado de lectura e investigación","https://drive.google.com/file/d/1HI45alkV0C-JNkikrgPWhaRA1TH5OfWH/view?usp=sharing"]],activity:"shop"},
- needs:{icon:"🛒",tag:"TEMA 2",title:"Lo necesito o lo quiero",intro:"Aprenderás a reconocer la diferencia entre las necesidades y los deseos, y por qué es importante identificarlos en nuestra vida diaria para tomar decisiones responsables.",sections:[
- ["¿Qué es una necesidad?","Una necesidad es algo que las personas necesitamos para vivir bien, estar sanas y sentirnos seguras. Por ejemplo: alimentarnos, tener agua, ropa, una vivienda y recibir educación."],
- ["¿Qué es un deseo?","Un deseo es algo que nos gustaría tener o comprar, pero que no necesitamos para vivir. Por ejemplo: un juguete nuevo, un videojuego, dulces o una bicicleta más moderna."],
- ["¿Cómo los diferenciamos?","Podemos preguntarnos: ¿Realmente necesito esto para vivir, estar sano y sentirme bien, o simplemente me gustaría tenerlo? Primero debemos satisfacer nuestras necesidades y después pensar en nuestros deseos."],
- ["Las aventuras de Tomás","Acompaña a Tomás en sus historias para descubrir qué necesita, qué desea y cómo tomar decisiones responsables con su dinero."]
- ],resources:[["🎬 Ver video: ¿Lo necesito o lo quiero?","https://notebooklm.link.google/lawLzr6BBZdC"],["📖 Libro de los módulos 1 y 2","https://share.gemini.google/8bH82zrxJnQr"],["🎮 ¡Mi aventura financiera!","https://view.genially.com/6abc404ad227e4586edd3f52"],["🛒 El carrito de Blu","https://growwithmora.com/actividades/juegos/el-carrito-de-blu"]],activity:"sort"}
-};
-function renderLesson(){const d=lessonData[currentUnit];document.querySelectorAll(".unit-link").forEach(b=>b.classList.toggle("selected",b.dataset.unit===currentUnit));let sections=d.sections.map(s=>`<section class="lesson-section"><h3>${s[0]}</h3><p>${s[1]}</p></section>`).join("");let resources=d.resources.map(r=>`<a class="resource-link" href="${r[1]}" target="_blank" rel="noopener">${r[0]} ↗</a>`).join("");document.getElementById("lessonContent").innerHTML=`<div class="lesson-hero"><div class="lesson-icon">${d.icon}</div><span class="eyebrow">${d.tag}</span><h2>${d.title}</h2><p>${d.intro}</p></div>${sections}<section class="lesson-section"><h3>📚 Recursos para aprender</h3><p>Consulta los recursos y continúa explorando.</p><div class="resource-row">${resources}</div></section><div class="lesson-actions"><button class="btn btn-secondary" onclick="showView('activities');switchActivity('${d.activity}')">Ir a la actividad práctica →</button><button class="complete-btn" onclick="markComplete('${currentUnit}')">✓ Marcar estación como completada</button></div>`}
-function switchActivity(name){currentActivity=name;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.activity===name));showView("activities");renderActivity()}
-function renderActivity(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.activity===currentActivity));const panel=document.getElementById("activityPanel");if(currentActivity==="shop")renderShop(panel);if(currentActivity==="savings")renderSavings(panel);if(currentActivity==="sort")renderSort(panel);if(currentActivity==="forum")renderForums(panel)}
-let basket={};
-function renderShop(panel){let cards=PRODUCTS.map(p=>`<div class="product-card"><div class="product-emoji">${p.emoji}</div><b>${p.name}</b><small>${money(p.price)}</small><button onclick="addProduct('${p.id}')">Agregar +</button></div>`).join("");panel.innerHTML=`<span class="eyebrow">MÓDULO 1 · RETO PRÁCTICO</span><h2>🛍️ ¡Vamos de compras!</h2><p>Recibes <b>$10.000 ficticios</b>. Elige los productos que quieras comprar sin superar tu presupuesto. ¡Piensa antes de gastar!</p><div class="shop-layout"><div class="product-grid">${cards}</div><aside class="basket"><h3>🧺 Tu carrito</h3><div class="basket-list" id="basketList">Todavía no agregas productos.</div><div class="basket-total" id="basketTotal">$0</div><div class="budget-note">Presupuesto: $10.000</div><button class="btn btn-primary btn-block" onclick="finishShop()">Finalizar compra</button><button class="text-button" onclick="resetShop()">Vaciar carrito</button></aside></div>`;updateBasket()}
-function addProduct(id){const p=PRODUCTS.find(x=>x.id===id);const total=Object.entries(basket).reduce((s,[key,q])=>s+PRODUCTS.find(x=>x.id===key).price*q,0);if(total+p.price>10000){toast("¡Cuidado! No puedes superar los $10.000.");return}basket[id]=(basket[id]||0)+1;updateBasket()}
-function updateBasket(){const total=Object.entries(basket).reduce((s,[key,q])=>s+PRODUCTS.find(x=>x.id===key).price*q,0);const list=Object.entries(basket).map(([key,q])=>{const p=PRODUCTS.find(x=>x.id===key);return `${p.emoji} ${p.name} × ${q} — ${money(p.price*q)}`}).join("<br>");const el=document.getElementById("basketList");if(el){el.innerHTML=list||"Todavía no agregas productos.";document.getElementById("basketTotal").textContent=money(total)}}
-function resetShop(){basket={};updateBasket()}
-function finishShop(){const total=Object.entries(basket).reduce((s,[key,q])=>s+PRODUCTS.find(x=>x.id===key).price*q,0);if(!total){toast("Agrega al menos un producto.");return}toast(`¡Compra realizada! Te sobran ${money(10000-total)}.`);markComplete("money");}
-function renderSavings(panel){panel.innerHTML=`<span class="eyebrow">MÓDULO 2 · MI META</span><h2>🐷 ¡Ahorra para cumplir tus sueños!</h2><p>Establece una meta, escribe cuánto dinero quieres reunir y registra tus ahorros. Recuerda: pequeños ahorros, grandes logros.</p><div class="form-row"><div class="field"><label for="goalAmount">Mi meta de ahorro ($)</label><input id="goalAmount" type="number" min="1" value="${state.savings.goal}"></div><div class="field"><label for="savedAmount">Dinero que he ahorrado ($)</label><input id="savedAmount" type="number" min="0" value="${state.savings.saved}"></div></div><button class="btn btn-primary" onclick="saveSavings()">Actualizar mi alcancía</button><div class="savings-result"><span>¡Así va tu ahorro!</span><br><strong id="savingAmount">${money(state.savings.saved)}</strong><div class="savings-progress"><i id="savingBar"></i></div><b id="savingRemaining"></b></div>`;updateSavingView()}
-function updateSavingView(){const goal=Math.max(1,Number(state.savings.goal)||1),saved=Math.max(0,Number(state.savings.saved)||0),pct=Math.min(100,Math.round(saved/goal*100));const a=document.getElementById("savingAmount");if(a){a.textContent=money(saved);document.getElementById("savingBar").style.width=pct+"%";document.getElementById("savingRemaining").textContent=saved>=goal?"🎉 ¡Meta alcanzada!":`Te faltan ${money(goal-saved)} para cumplir tu meta.`}}
-function saveSavings(){const goal=Number(document.getElementById("goalAmount").value),saved=Number(document.getElementById("savedAmount").value);if(goal<=0||saved<0||!Number.isFinite(goal)||!Number.isFinite(saved)){toast("Escribe cantidades válidas.");return}state.savings={goal,saved};state.points+=10;saveState();updateSavingView();toast("¡Tu alcancía se actualizó! +10 puntos 🐷")}
-function renderSort(panel){let cards=SORT_ITEMS.map((it,i)=>`<div class="sort-card"><div class="sort-emoji">${it.emoji}</div><p>${it.name}</p><select id="sort${i}"><option value="">Elige...</option><option value="necesidad">Necesidad</option><option value="deseo">Deseo</option></select></div>`).join("");panel.innerHTML=`<span class="eyebrow">TEMA 2 · RETO DE CLASIFICACIÓN</span><h2>🧩 ¿Lo necesito o lo quiero?</h2><p>Clasifica cada elemento. Recuerda: las necesidades son indispensables para vivir; los deseos son cosas que nos gustaría tener, pero no son indispensables.</p><div class="sort-grid">${cards}</div><button class="btn btn-primary" style="margin-top:18px" onclick="checkSort()">Comprobar respuestas</button><div id="sortFeedback" class="feedback"></div>`}
-function checkSort(){let correct=0,answered=0;SORT_ITEMS.forEach((it,i)=>{const val=document.getElementById("sort"+i).value;if(val)answered++;if(val===it.type)correct++});const f=document.getElementById("sortFeedback");if(answered!==SORT_ITEMS.length){f.textContent="Completa todas las opciones antes de comprobar.";return}f.textContent=`Obtuviste ${correct} de ${SORT_ITEMS.length} respuestas correctas. ${correct===6?"¡Excelente, eres un experto!":"¡Sigue practicando, puedes lograrlo!"}`;if(correct===6)markComplete("needs")}
-function renderForums(panel){panel.innerHTML=`<span class="eyebrow">PARTICIPA Y REFLEXIONA</span><h2>💬 Foros para compartir</h2><p>Responde con tus propias palabras. Después, lee tus ideas y recuerda que todas las opiniones deben tratarse con respeto. Las respuestas quedan guardadas en este navegador.</p>${FORUMS.map(f=>`<div class="forum-card"><h3>${f.title}</h3><p>${f.question}</p><textarea id="${f.id}" placeholder="Escribe aquí tu reflexión...">${state.posts[f.id]||""}</textarea><button class="btn btn-secondary" style="margin-top:10px" onclick="savePost('${f.id}')">Guardar mi respuesta</button><div id="${f.id}Saved">${state.posts[f.id]?`<div class="saved-post">Tu respuesta guardada: ${escapeHtml(state.posts[f.id])}</div>`:""}</div></div>`).join("")}`}
-function savePost(id){const value=document.getElementById(id).value.trim();if(!value){toast("Escribe tu respuesta antes de guardar.");return}state.posts[id]=value;saveState();document.getElementById(id+"Saved").innerHTML=`<div class="saved-post">✓ Tu respuesta quedó guardada: ${escapeHtml(value)}</div>`;toast("¡Reflexión guardada!")}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function updateAttemptInfo(){document.getElementById("attemptInfo").textContent=`Intentos utilizados: ${state.attempts} de 2.`;document.getElementById("beginQuiz").disabled=state.attempts>=2;document.getElementById("beginQuiz").textContent=state.attempts>=2?"Intentos agotados":"Comenzar evaluación"}
-function beginQuiz(){if(state.attempts>=2)return;state.attempts++;saveState();quizSeconds=1200;quizAnswers={};document.getElementById("quizIntro").classList.add("hidden");const area=document.getElementById("quizArea");area.classList.remove("hidden");area.innerHTML=`<div class="quiz-top"><b>Evaluación · Preguntas de selección múltiple</b><span class="timer" id="quizTimer">20:00</span></div><form id="quizForm">${QUIZ_QUESTIONS.map((q,i)=>`<div class="question"><h3>${i+1}. ${q.q}</h3>${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join("")}</div>`).join("")}<button type="submit" class="btn btn-primary">Enviar evaluación</button></form>`;document.getElementById("quizForm").addEventListener("submit",e=>{e.preventDefault();finishQuiz()});clearInterval(quizTimer);quizTimer=setInterval(()=>{quizSeconds--;const m=String(Math.floor(quizSeconds/60)).padStart(2,"0"),s=String(quizSeconds%60).padStart(2,"0");const t=document.getElementById("quizTimer");if(t)t.textContent=m+":"+s;if(quizSeconds<=0)finishQuiz()},1000)}
-function finishQuiz(){if(!document.getElementById("quizArea").classList.contains("hidden")&&document.getElementById("quizArea").dataset.finished==="yes")return;clearInterval(quizTimer);let score=0,details="";QUIZ_QUESTIONS.forEach((q,i)=>{const chosen=document.querySelector(`input[name="q${i}"]:checked`);const val=chosen?Number(chosen.value):-1;if(val===q.c)score++;details+=`<div class="lesson-section"><b>${i+1}. ${q.q}</b><p>${val===q.c?"✅ Correcto.":"❌ Respuesta correcta: "+q.a[q.c]}. ${q.why}</p></div>`});const pct=Math.round(score/QUIZ_QUESTIONS.length*100),passed=pct>=80;const area=document.getElementById("quizArea");area.dataset.finished="yes";state.lastResult={score,pct,passed};if(passed){state.points+=30;if(!state.completed.includes("needs"))state.completed.push("needs")}saveState();area.innerHTML=`<div class="result-box"><div style="font-size:48px">${passed?"🏆":"💪"}</div><h2>${passed?"¡Felicitaciones, Guardián!":"¡Sigue aprendiendo!"}</h2><div class="score">${pct}%</div><p>Respuestas correctas: ${score} de 6.</p><b>${passed?"¡Aprobaste la evaluación!":"Necesitas al menos 80 % para aprobar."}</b><p class="muted">${passed?"Ganaste 30 puntos.":"Revisa los contenidos y utiliza tu segundo intento si aún está disponible."}</p></div><h3 style="margin-top:25px">Revisión de respuestas</h3>${details}<button class="btn btn-secondary" onclick="resetQuizView()">Volver a evaluaciones</button>`;updateAttemptInfo()}
-function resetQuizView(){document.getElementById("quizArea").classList.add("hidden");document.getElementById("quizArea").dataset.finished="";document.getElementById("quizIntro").classList.remove("hidden");updateAttemptInfo()}
-document.addEventListener("DOMContentLoaded",()=>{
- document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
- document.querySelectorAll("[data-unit]").forEach(b=>b.addEventListener("click",()=>openUnit(b.dataset.unit)));
- document.querySelectorAll("[data-activity]").forEach(b=>b.addEventListener("click",()=>switchActivity(b.dataset.activity)));
- document.getElementById("startButton").addEventListener("click",()=>{if(!state.student)openRegister();else showView("course")});
- document.getElementById("profileButton").addEventListener("click",()=>state.student?toast("Tu avance se guarda en este navegador."):openRegister());
- document.getElementById("mobileMenu").addEventListener("click",()=>document.getElementById("topNav").classList.toggle("open"));
- document.getElementById("closeModal").addEventListener("click",closeRegister);
- document.getElementById("registerForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("studentName").value.trim();if(!name)return;state.student={name,avatar:document.querySelector('input[name="avatar"]:checked').value};saveState();closeRegister();toast("¡Bienvenido, "+name+"! Tu aventura comienza ahora.");showView("course")});
- document.getElementById("beginQuiz").addEventListener("click",beginQuiz);
- if(!state.student)setTimeout(openRegister,700);else updateProfile();
- updateProgress();renderLesson();renderActivity();updateAttemptInfo();
-});
+  // Welcome is optional; the course is fully open without an account.
+  if(!sessionStorage.getItem('gdWelcomeSeen')) $('#welcomeModal').classList.remove('hidden');
+  $('#closeWelcome').addEventListener('click',()=>{sessionStorage.setItem('gdWelcomeSeen','1');$('#welcomeModal').classList.add('hidden');});
+  $('#startWelcome').addEventListener('click',()=>{const name=$('#studentName').value.trim();if(name){state.name=name;save();}sessionStorage.setItem('gdWelcomeSeen','1');$('#welcomeModal').classList.add('hidden');toast(name?`¡Bienvenido, ${name}!`:'¡Tu aventura comienza!');});
+  if(state.name) $('#studentName').value=state.name;
+
+  // Tabs and lesson completion.
+  $$('.lesson-tab').forEach(btn=>btn.addEventListener('click',()=>{
+    $$('.lesson-tab').forEach(x=>x.classList.toggle('selected',x===btn));
+    $$('.lesson-pane').forEach(x=>x.classList.toggle('show',x.id==='lesson-'+btn.dataset.lesson));
+  }));
+  $$('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{
+    const key=btn.dataset.complete;if(!state.completed.includes(key)){state.completed.push(key);state.stars+=10;save();toast('¡Misión completada! Ganaste 10 estrellas.');}
+    btn.textContent='Completado ✓';btn.classList.add('completed-btn');
+  }));
+
+  // Reflection storage on this browser.
+  $$('.save-reflection').forEach(btn=>{
+    const id=btn.dataset.reflection;if(state.reflections[id]) $('#'+id).value=state.reflections[id];
+    btn.addEventListener('click',()=>{state.reflections[id]=$('#'+id).value.trim();save();$('#'+id+'Status').textContent='Guardado en este dispositivo.';});
+  });
+  if(state.reflections.forumText) $('#forumText').value=state.reflections.forumText;
+  $('#saveForum').addEventListener('click',()=>{state.reflections.forumText=$('#forumText').value.trim();save();$('#forumStatus').textContent=' Reflexión guardada en este dispositivo.';toast('Tu reflexión quedó guardada.');});
+
+  // Virtual shop with $10,000 COP budget.
+  const products=[['Manzana','🍎',2000],['Jugo','🧃',3000],['Cuaderno','📓',4000],['Galletas','🍪',2500],['Lápiz','✏️',1500]];
+  let cart=new Set();
+  function renderShop(){
+    $('#productGrid').innerHTML=products.map((p,i)=>`<div class="product"><div class="emoji">${p[1]}</div><b>${p[0]}</b><small>${money(p[2])}</small><button data-product="${i}" class="${cart.has(i)?'added':''}">${cart.has(i)?'Agregado ✓':'Agregar +'}</button></div>`).join('');
+    const total=[...cart].reduce((s,i)=>s+products[i][2],0);
+    $('#shopTotal').textContent=money(total);$('#shopRemaining').textContent=money(10000-total);
+    $('#shopRemaining').style.color=total>10000?'#bd594e':'#26845f';
+    $$('#productGrid button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.product;cart.has(i)?cart.delete(i):cart.add(i);renderShop();}));
+  }
+  renderShop();
+  $('#checkShop').addEventListener('click',()=>{
+    const total=[...cart].reduce((s,i)=>s+products[i][2],0);
+    $('#shopFeedback').textContent=total===0?'Selecciona al menos un producto.':total>10000?'¡Te pasaste del presupuesto! Quita algún producto e inténtalo de nuevo.':`¡Muy bien! Gastaste ${money(total)} y te sobraron ${money(10000-total)}.`;
+    if(total>0&&total<=10000){if(!state.completed.includes('shop')){state.completed.push('shop');state.stars+=10;save();}toast('¡Compra dentro del presupuesto!');}
+  });
+  $('#resetShop').addEventListener('click',()=>{cart.clear();renderShop();$('#shopFeedback').textContent='¡Elige los productos que deseas llevar!';});
+
+  // Budget planner: three sliders must total exactly $20,000.
+  const ranges=['save','need','want'];
+  function updateBudget(){
+    const vals=ranges.map(k=>+$('#'+k+'Range').value),sum=vals.reduce((a,b)=>a+b,0);
+    ranges.forEach((k,i)=>$('#'+k+'Out').textContent=money(vals[i]));
+    $('#budgetSum').textContent=money(sum);$('#budgetSum').style.color=sum===20000?'#25845f':'#bd7b38';
+    $('#budgetSave').style.width=vals[0]/20000*100+'%';$('#budgetNeed').style.width=vals[1]/20000*100+'%';$('#budgetWant').style.width=vals[2]/20000*100+'%';
+    $('#budgetFeedback').textContent=sum===20000?'¡Muy bien! Has distribuido todo tu dinero.':sum<20000?`Te faltan ${money(20000-sum)} por distribuir.`:`Te excediste por ${money(sum-20000)}. Ajusta las cantidades.`;
+    return sum;
+  }
+  ranges.forEach(k=>$('#'+k+'Range').addEventListener('input',updateBudget));updateBudget();
+  $('#saveBudget').addEventListener('click',()=>{if(updateBudget()!==20000){toast('Ajusta el presupuesto para que sume $20.000.');return;}state.reflections.budget=ranges.map(k=>k+': '+$('#'+k+'Out').textContent).join(' · ');if(!state.completed.includes('budget')){state.completed.push('budget');state.stars+=10;}save();toast('¡Planificación guardada!');});
+
+  // Needs vs wants sorting.
+  const classify=[['Agua potable','💧','need'],['Un videojuego nuevo','🎮','want'],['Alimentación diaria','🥗','need'],['Un juguete de moda','🧸','want'],['Útiles escolares necesarios','📚','need']];
+  const chosen={};
+  $('#classifyGame').innerHTML=classify.map((x,i)=>`<div class="classify-item" data-row="${i}"><div><span class="classify-emoji">${x[1]}</span><span><b>${x[0]}</b><small>¿Cómo lo clasificarías?</small></span></div><div class="classify-options"><button data-choice="need">Necesidad</button><button data-choice="want">Deseo</button></div></div>`).join('');
+  $$('.classify-item').forEach(row=>$$('button',row).forEach(b=>b.addEventListener('click',()=>{const i=+row.dataset.row;chosen[i]=b.dataset.choice;$$('button',row).forEach(x=>x.classList.toggle('selected',x===b));$('#classifyProgress').textContent=Object.keys(chosen).length+' de 5 respondidas';})));
+  $('#checkClassify').addEventListener('click',()=>{
+    if(Object.keys(chosen).length!==5){$('#classifyFeedback').textContent='Responde las cinco situaciones antes de comprobar.';return;}
+    let score=0;classify.forEach((x,i)=>{const row=$(`[data-row="${i}"]`);$$('button',row).forEach(b=>{b.classList.remove('correct','incorrect');if(b.dataset.choice===x[2])b.classList.add('correct');if(b.dataset.choice===chosen[i]&&chosen[i]!==x[2])b.classList.add('incorrect');});if(chosen[i]===x[2])score++;});
+    $('#classifyFeedback').textContent=`Obtuviste ${score} de 5 respuestas correctas. ${score===5?'¡Excelente trabajo, guardián!':'Revisa los ejemplos y vuelve a intentarlo.'}`;
+    if(score>=4&&!state.completed.includes('classify')){state.completed.push('classify');state.stars+=10;save();toast('¡Reto superado!');}
+  });
+
+  // Quiz engine: question banks are original learning checks.
+  const quizzes={
+    quiz1:{title:'El dinero, el ahorro y la planificación',time:0,limit:0,questions:[
+      ['¿Para qué utilizamos principalmente el dinero?', ['Para intercambiarlo por productos y servicios','Para decorar la casa','Para que nunca se termine'],0],
+      ['¿Cuál de estos ejemplos representa una forma de dinero?', ['Una hoja de árbol','Una moneda','Una piedra cualquiera'],1],
+      ['¿Qué significa ahorrar?', ['Gastar todo el dinero','Guardar una parte para utilizarla después','Prestar siempre todo el dinero'],1],
+      ['Si recibes $10.000 y guardas $3.000, ¿cuánto puedes utilizar?', ['$3.000','$10.000','$7.000'],2],
+      ['¿Qué hacemos al planificar nuestro dinero?', ['Decidimos con anticipación cómo utilizarlo','Compramos sin mirar los precios','Gastamos primero todo lo que tenemos'],0]
+    ]},
+    quiz2:{title:'Lo necesito o lo quiero',time:20,limit:2,questions:[
+      ['¿Qué es una necesidad?', ['Algo indispensable para vivir bien y estar seguros','Un objeto que está de moda','Cualquier cosa que vemos en una tienda'],0],
+      ['¿Cuál de estos elementos es una necesidad básica?', ['Un videojuego nuevo','Agua potable','Un juguete de colección'],1],
+      ['¿Cuál de los siguientes es un deseo?', ['Alimentación','Vivienda','Un juguete nuevo'],2],
+      ['Antes de comprar algo, ¿qué pregunta nos ayuda a decidir?', ['¿Es el objeto más costoso?','¿Realmente lo necesito o simplemente lo quiero?','¿Puedo comprar dos?'],1],
+      ['Si necesitas cuadernos para estudiar y deseas un juguete, ¿qué conviene priorizar?', ['Los cuadernos necesarios','El juguete','Comprar sin revisar el dinero'],0],
+      ['¿Qué decisión muestra un consumo responsable?', ['Gastar todo sin pensar','Comprar por impulso','Cubrir las necesidades y planificar los deseos'],2]
+    ]}
+  };
+  let activeQuiz=null,quizTimer=null,remaining=0;
+  function startQuiz(id){
+    const q=quizzes[id];if(id==='quiz2'&&(state.quizAttempts[id]||0)>=q.limit){toast('Ya utilizaste los dos intentos disponibles.');return;}
+    activeQuiz=id;$('#quizPanel').classList.remove('hidden');$('#quizResult').classList.add('hidden');$('#quizTitle').textContent=q.title;
+    $('#quizQuestions').innerHTML=q.questions.map((item,i)=>`<div class="question"><h4>${i+1}. ${item[0]}</h4>${item[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${String.fromCharCode(65+j)}. ${a}</span></label>`).join('')}</div>`).join('');
+    $('#quizProgressBar').style.width='0%';
+    $$('#quizQuestions input').forEach(input=>input.addEventListener('change',updateQuizProgress));
+    remaining=q.time*60;updateClock();
+    if(quizTimer)clearInterval(quizTimer);
+    if(q.time){quizTimer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(quizTimer);finishQuiz();}},1000);$('#quizClock').classList.remove('hidden');}else $('#quizClock').classList.add('hidden');
+    $('#quizPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function updateClock(){const m=Math.floor(remaining/60),s=remaining%60;$('#quizClock').textContent=`${m}:${String(s).padStart(2,'0')}`;}
+  function updateQuizProgress(){const q=quizzes[activeQuiz],answered=q.questions.filter((_,i)=>$(`input[name="q${i}"]:checked`)).length;$('#quizProgressBar').style.width=answered/q.questions.length*100+'%';}
+  function finishQuiz(){
+    if(!activeQuiz)return;const q=quizzes[activeQuiz];if(quizTimer)clearInterval(quizTimer);
+    let score=0;q.questions.forEach((item,i)=>{const selected=$(`input[name="q${i}"]:checked`);if(selected&&+selected.value===item[2])score++;});
+    const pct=Math.round(score/q.questions.length*100),passed=pct>=80;
+    if(activeQuiz==='quiz2')state.quizAttempts.quiz2=(state.quizAttempts.quiz2||0)+1;
+    state.quizBest[activeQuiz]=Math.max(state.quizBest[activeQuiz]||0,pct);
+    if(passed&&!state.completed.includes(activeQuiz)){state.completed.push(activeQuiz);state.stars+=15;}
+    save();
+    $('#quizResult').classList.remove('hidden');$('#quizResult').innerHTML=`<h3>${passed?'¡Excelente trabajo!':'¡Sigue practicando!'}</h3><p>Resultado: <b>${score} de ${q.questions.length} (${pct} %)</b>. ${passed?'Has alcanzado el 80 % o más.':'Repasa los contenidos y vuelve a intentarlo si tienes intentos disponibles.'}</p>${activeQuiz==='quiz2'?`<p>Intentos utilizados: ${state.quizAttempts.quiz2} de 2.</p>`:''}`;
+    $('#quizSubmit').disabled=true;$('#quizSubmit').textContent='Evaluación finalizada';
+    toast(passed?'¡Evaluación aprobada!':'Evaluación registrada.');
+  }
+  $$('[data-start-quiz]').forEach(b=>b.addEventListener('click',()=>{startQuiz(b.dataset.startQuiz);$('#quizSubmit').disabled=false;$('#quizSubmit').textContent='Finalizar evaluación';}));
+  $('#quizSubmit').addEventListener('click',()=>{if(!activeQuiz)return;const q=quizzes[activeQuiz],answered=q.questions.filter((_,i)=>$(`input[name="q${i}"]:checked`)).length;if(answered<q.questions.length&&!confirm(`Has respondido ${answered} de ${q.questions.length} preguntas. ¿Deseas finalizar de todas formas?`))return;finishQuiz();});
+  $('#quizCancel').addEventListener('click',()=>{if(quizTimer)clearInterval(quizTimer);$('#quizPanel').classList.add('hidden');activeQuiz=null;});
+  updateProgress();
+})();

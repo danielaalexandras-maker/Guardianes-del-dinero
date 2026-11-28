@@ -1,123 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#2563eb">
-  <meta name="description" content="Guardianes del Dinero: curso virtual de educación financiera para niños.">
-  <title>Guardianes del Dinero | Curso virtual</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b67">
+  <meta name="description" content="Curso virtual Guardianes del Dinero: educación financiera para niños.">
+  <title>Guardianes del Dinero | Aula virtual</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <a class="brand" href="#" data-view="home" aria-label="Ir al inicio">
-        <span class="brand-mark">🐷</span>
-        <span><b>Guardianes</b><small>del Dinero</small></span>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="Guardianes del Dinero, inicio">
+        <span class="brand-mark">G<span>$</span></span>
+        <span><strong>Guardianes</strong><small>DEL DINERO</small></span>
       </a>
-      <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
-      <nav class="top-nav" id="topNav">
-        <button data-view="home" class="nav-link active">Inicio</button>
-        <button data-view="course" class="nav-link">Mi aventura</button>
-        <button data-view="activities" class="nav-link">Actividades</button>
-        <button data-view="evaluation" class="nav-link">Evaluación</button>
-      </nav>
-      <div class="profile-area" id="profileArea">
-        <button class="profile-chip" id="profileButton"><span id="headerAvatar">🌟</span><span id="headerName">Mi perfil</span></button>
+      <div class="course-mini">
+        <div class="course-mini-icon">✦</div>
+        <div><b>Educación financiera</b><small>Ruta de aprendizaje · Primaria</small></div>
       </div>
-    </header>
+      <p class="nav-label">AULA VIRTUAL</p>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#inicio" class="nav-link active" data-nav="inicio"><span>⌂</span> Inicio</a>
+        <a href="#ruta" class="nav-link" data-nav="ruta"><span>▤</span> Ruta de aprendizaje</a>
+        <a href="#tema1" class="nav-link" data-nav="tema1"><span>①</span> Descubriendo el dinero</a>
+        <a href="#tema2" class="nav-link" data-nav="tema2"><span>②</span> Lo necesito o lo quiero</a>
+        <a href="#evaluaciones" class="nav-link" data-nav="evaluaciones"><span>✓</span> Evaluaciones</a>
+        <a href="#recursos" class="nav-link" data-nav="recursos"><span>▧</span> Biblioteca de recursos</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span>💡</span><b>Un consejo de guardián</b><p>Antes de comprar, piensa: ¿lo necesito?, ¿puedo pagarlo?, ¿puedo ahorrar?</p></div>
+        <div class="sidebar-foot">Aprender hoy para decidir mejor mañana.</div>
+      </div>
+    </aside>
 
-    <main>
-      <section id="view-home" class="view active">
-        <div class="hero">
-          <div class="hero-copy">
-            <span class="eyebrow">✨ ¡Aprender también puede ser una aventura!</span>
-            <h1>¡Hola, pequeño<br><em>Guardián del Dinero!</em></h1>
-            <p>Descubre el valor del dinero, aprende a ahorrar y toma decisiones inteligentes mientras completas divertidos retos.</p>
-            <button class="btn btn-primary btn-large" id="startButton">Comenzar mi aventura <span>→</span></button>
-            <div class="hero-facts"><span>📚 2 temas principales</span><span>⏱️ 10 horas de abordaje inicial</span><span>🏅 Retos y recompensas</span></div>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <div class="crumb">Aula virtual <span>/</span> <b id="pageCrumb">Inicio</b></div>
+        <div class="top-actions">
+          <span class="status-pill"><i></i> Curso disponible</span>
+          <div class="avatar" title="Perfil de estudiante">GD</div>
+        </div>
+      </header>
+
+      <section class="page active-page" id="page-inicio">
+        <div class="welcome-banner">
+          <div class="welcome-copy">
+            <div class="eyebrow light">TU AVENTURA COMIENZA AQUÍ</div>
+            <h1>¡Hola, Guardián<br>del Dinero! <span>✦</span></h1>
+            <p>Descubre cómo funciona el dinero, aprende a ahorrar y conviértete en un experto tomando decisiones responsables.</p>
+            <a class="btn btn-white" href="#ruta">Comenzar mi aventura <span>→</span></a>
           </div>
-          <div class="hero-art" aria-label="Ilustración de una alcancía y monedas">
-            <div class="sun-spark">✦</div><div class="coin coin-one">$</div><div class="coin coin-two">$</div>
-            <div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
-            <div class="pig">🐷</div><div class="treasure">💰</div><div class="star star-one">⭐</div><div class="star star-two">✨</div>
-            <div class="art-caption">¡Pequeños ahorros,<br>grandes logros!</div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="coin coin-one">$</div><div class="coin coin-two">$</div>
+            <div class="vault"><div class="vault-door"><div class="vault-wheel">✳</div></div><div class="vault-label">AHORRO</div></div>
+            <div class="sparkle s1">✦</div><div class="sparkle s2">✧</div>
           </div>
+          <div class="banner-orb orb-one"></div><div class="banner-orb orb-two"></div>
         </div>
 
-        <div class="welcome-strip">
-          <div class="welcome-icon">🎯</div><div><b>Tu misión</b><p>Aprender a cuidar tus recursos y construir hábitos financieros responsables para tu presente y tu futuro.</p></div>
+        <div class="section-heading"><div><div class="eyebrow">TU PROGRESO</div><h2>Tu recorrido de aprendizaje</h2></div><span class="muted">El avance se guarda en este dispositivo</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon blue">▣</div><div><small>Progreso del curso</small><strong id="progressPercent">0%</strong><div class="mini-track"><span id="progressBar"></span></div></div></article>
+          <article class="stat-card"><div class="stat-icon gold">★</div><div><small>Estrellas ganadas</small><strong id="starCount">0</strong><em>¡Sigue aprendiendo!</em></div></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><div><small>Actividades completadas</small><strong id="completedCount">0</strong><em>De 9 actividades</em></div></article>
         </div>
 
-        <section class="section-block">
-          <div class="section-heading"><div><span class="eyebrow">CONOCE EL CURSO</span><h2>Una aventura en dos temas</h2></div><p>Avanza paso a paso y demuestra todo lo que puedes aprender.</p></div>
-          <div class="station-grid">
-            <article class="station-card blue"><div class="station-emoji">🪙</div><span class="station-number">01</span><h3>Descubriendo el mundo del dinero</h3><p>Aprende qué es el dinero, su valor, el ahorro y cómo planificar tus recursos.</p><button class="text-button" data-unit="money">Explorar tema <span>→</span></button></article>
-            <article class="station-card orange"><div class="station-emoji">🛒</div><span class="station-number">02</span><h3>Lo necesito o lo quiero</h3><p>Diferencia necesidades y deseos para consumir responsablemente y tomar buenas decisiones.</p><button class="text-button" data-unit="needs">Explorar tema <span>→</span></button></article>
+        <div class="content-grid">
+          <div class="panel next-panel">
+            <div class="panel-head"><div><div class="eyebrow">CONTINÚA APRENDIENDO</div><h3>Tu siguiente misión</h3></div><span class="tag tag-blue">Recomendado</span></div>
+            <div class="next-course">
+              <div class="next-illustration">💰</div>
+              <div class="next-info"><span class="unit-label">TEMA 1 · MÓDULO 1</span><h4>Descubriendo el mundo del dinero</h4><p>Conoce qué es el dinero, para qué sirve y cómo ha cambiado con el tiempo.</p><a href="#tema1" class="text-link">Ir al contenido <b>→</b></a></div>
+            </div>
           </div>
-        </section>
-
-        <section class="about-grid">
-          <div class="about-card"><span class="eyebrow">¿QUÉ VAS A LOGRAR?</span><h2>Decisiones inteligentes desde pequeños</h2><p>Al finalizar, podrás identificar la importancia del dinero, diferenciar necesidades y deseos, y reconocer el valor del ahorro y la planificación en situaciones de tu vida cotidiana.</p></div>
-          <div class="about-card about-highlight"><div class="big-icon">🧠</div><h3>Aprende jugando</h3><p>Videos, lecturas, infografías, juegos interactivos, foros y actividades evaluativas te acompañarán en el recorrido.</p></div>
-        </section>
-        <section class="evaluation-overview">
-          <div><span class="eyebrow">TU APRENDIZAJE</span><h2>¿Cómo se valora tu aventura?</h2><p>El curso contempla 10 horas para el primer tema y 5 horas adicionales de trabajo bibliográfico. La distribución definitiva se ajusta a la programación académica.</p></div>
-          <div class="weight-list">
-            <div><span>Juegos y actividades interactivas</span><b>30%</b><i style="--w:30%"></i></div>
-            <div><span>Aplicación práctica</span><b>25%</b><i style="--w:25%"></i></div>
-            <div><span>Selección múltiple</span><b>20%</b><i style="--w:20%"></i></div>
-            <div><span>Foros y reflexiones</span><b>15%</b><i style="--w:15%"></i></div>
-            <div><span>Lecturas y recursos audiovisuales</span><b>10%</b><i style="--w:10%"></i></div>
+          <div class="panel objectives">
+            <div class="eyebrow">AL FINALIZAR PODRÁS</div><h3>¿Qué vas a lograr?</h3>
+            <ul class="check-list"><li><span>✓</span> Reconocer el valor y los usos del dinero.</li><li><span>✓</span> Ahorrar y planificar tus recursos.</li><li><span>✓</span> Diferenciar necesidades y deseos.</li><li><span>✓</span> Tomar decisiones de consumo responsable.</li></ul>
           </div>
-        </section>
-      </section>
-
-      <section id="view-course" class="view">
-        <div class="page-heading"><span class="eyebrow">RUTA DE APRENDIZAJE</span><h1>Tu aventura financiera</h1><p>Selecciona una estación para aprender y completar sus desafíos.</p></div>
-        <div class="progress-panel">
-          <div class="progress-avatar" id="progressAvatar">🌟</div><div class="progress-info"><b id="progressGreeting">¡Vamos, Guardián!</b><span id="progressText">Tu aventura está por comenzar.</span><div class="progress-track"><i id="progressBar"></i></div></div><strong id="progressPercent">0%</strong>
         </div>
-        <div class="course-layout">
-          <aside class="course-sidebar">
-            <h3>Tu recorrido</h3>
-            <button class="unit-link selected" data-unit="money"><span>🪙</span><span><b>01. Descubriendo el dinero</b><small>Dinero, ahorro y planificación</small></span></button>
-            <button class="unit-link" data-unit="needs"><span>🛒</span><span><b>02. Lo necesito o lo quiero</b><small>Necesidades y deseos</small></span></button>
-          </aside>
-          <article class="lesson-content" id="lessonContent"></article>
+        <div class="panel course-map">
+          <div class="panel-head"><div><div class="eyebrow">ESTRUCTURA DEL CURSO</div><h3>Dos temas, muchos aprendizajes</h3></div><a href="#ruta" class="text-link">Ver ruta completa →</a></div>
+          <div class="module-cards">
+            <a href="#tema1" class="module-card"><div class="module-art art-blue">💵</div><div><span class="unit-label">TEMA 1</span><h4>Descubriendo el mundo del dinero</h4><p>Dinero · Ahorro · Planificación</p></div><span class="round-arrow">→</span></a>
+            <a href="#tema2" class="module-card"><div class="module-art art-peach">🛍️</div><div><span class="unit-label">TEMA 2</span><h4>Lo necesito o lo quiero</h4><p>Necesidades · Deseos · Decisiones</p></div><span class="round-arrow">→</span></a>
+          </div>
         </div>
       </section>
 
-      <section id="view-activities" class="view">
-        <div class="page-heading"><span class="eyebrow">ZONA DE RETOS</span><h1>¡Manos a la obra!</h1><p>Practica lo aprendido con actividades que te ayudarán a convertirte en un gran guardián.</p></div>
-        <div class="activity-tabs"><button class="tab active" data-activity="shop">🛍️ Vamos de compras</button><button class="tab" data-activity="savings">🐷 Mi meta de ahorro</button><button class="tab" data-activity="sort">🧩 ¿Necesidad o deseo?</button><button class="tab" data-activity="forum">💬 Foros</button></div>
-        <div class="activity-panel" id="activityPanel"></div>
+      <section class="page" id="page-ruta">
+        <div class="page-title"><div class="eyebrow">PLAN DE ESTUDIOS</div><h1>Ruta de aprendizaje</h1><p>Avanza a tu ritmo. Explora los contenidos, realiza los retos y comprueba lo que has aprendido.</p></div>
+        <div class="route-list">
+          <a class="route-item" href="#tema1"><div class="route-number">01</div><div class="route-symbol blue">💵</div><div class="route-text"><span class="unit-label">TEMA 1 · MÓDULO 1</span><h3>Descubriendo el mundo del dinero</h3><p>Qué es el dinero, su valor, sus formas y su uso en la vida cotidiana.</p><div class="route-meta">Lectura · Exploración · Juego de compras</div></div><span class="route-arrow">→</span></a>
+          <a class="route-item" href="#tema1"><div class="route-number">02</div><div class="route-symbol green">🐷</div><div class="route-text"><span class="unit-label">TEMA 1 · MÓDULO 2</span><h3>Aprendiendo a ahorrar y planificar</h3><p>El ahorro, las metas y la organización de los recursos.</p><div class="route-meta">Lectura · Planificador · Reto de ahorro</div></div><span class="route-arrow">→</span></a>
+          <a class="route-item" href="#tema2"><div class="route-number">03</div><div class="route-symbol peach">🛒</div><div class="route-text"><span class="unit-label">TEMA 2</span><h3>Lo necesito o lo quiero</h3><p>Reconoce necesidades y deseos para consumir responsablemente.</p><div class="route-meta">Historias · Clasificación · Reflexión</div></div><span class="route-arrow">→</span></a>
+          <a class="route-item" href="#evaluaciones"><div class="route-number">04</div><div class="route-symbol purple">🏅</div><div class="route-text"><span class="unit-label">CIERRE DEL CURSO</span><h3>Evaluaciones y misión final</h3><p>Demuestra lo aprendido en los retos y evaluaciones del curso.</p><div class="route-meta">Cuestionarios · Aplicación práctica</div></div><span class="route-arrow">→</span></a>
+        </div>
+        <div class="notice"><b>⏱ Dedicación sugerida</b><p>El diseño instruccional contempla 10 horas para el abordaje del primer tema y 5 horas de trabajo bibliográfico. La distribución final se ajusta a la programación académica.</p></div>
       </section>
 
-      <section id="view-evaluation" class="view">
-        <div class="page-heading"><span class="eyebrow">DEMUESTRA LO QUE APRENDISTE</span><h1>Evaluación financiera</h1><p>Lee con atención, piensa y elige la respuesta que consideres correcta.</p></div>
-        <div id="quizIntro" class="quiz-intro"><div class="quiz-illustration">🏆</div><div><h2>Reto: Guardián experto</h2><p>La evaluación del Tema 2 contiene 6 preguntas de selección múltiple, tiene un tiempo máximo de 20 minutos y permite hasta 2 intentos. La calificación mínima para aprobar es 80 %.</p><div class="quiz-meta"><span>❓ 6 preguntas</span><span>⏱️ 20 minutos</span><span>🎯 80 % para aprobar</span><span>🔁 2 intentos</span></div><button class="btn btn-primary" id="beginQuiz">Comenzar evaluación</button><p class="muted small" id="attemptInfo"></p></div></div>
-        <div id="quizArea" class="quiz-area hidden"></div>
+      <section class="page" id="page-tema1">
+        <div class="page-title"><div class="eyebrow">TEMA 1 · DOS MÓDULOS DE APRENDIZAJE</div><h1>Descubriendo el mundo del dinero</h1><p>Aprende a reconocer el dinero, valorar tus recursos y organizarte para alcanzar tus metas.</p></div>
+        <div class="learning-layout">
+          <div class="lesson-nav panel">
+            <h3>Contenido del tema</h3>
+            <button class="lesson-tab selected" data-lesson="money"><span>01</span> ¿Qué es el dinero?</button>
+            <button class="lesson-tab" data-lesson="saving"><span>02</span> Aprendiendo a ahorrar</button>
+            <button class="lesson-tab" data-lesson="planning"><span>03</span> Planificar mi dinero</button>
+            <button class="lesson-tab" data-lesson="shop"><span>04</span> ¡Vamos de compras!</button>
+            <button class="lesson-tab" data-lesson="budget"><span>05</span> Mi plan de $20.000</button>
+          </div>
+          <div class="lesson-content">
+            <article class="panel lesson-pane show" id="lesson-money">
+              <div class="lesson-hero blue-hero"><span>💵</span><div><span class="unit-label">MÓDULO 1 · EXPLORACIÓN</span><h2>¿Qué es el dinero?</h2><p>El primer paso para ser un gran guardián.</p></div></div>
+              <h3>El dinero nos ayuda a intercambiar</h3>
+              <p>El dinero es un medio que utilizamos para comprar productos y pagar servicios que necesitamos o deseamos, como alimentos, ropa, juguetes y transporte. Lo encontramos en monedas, billetes y también en formas digitales.</p>
+              <div class="info-grid"><div class="info-tile"><span>🪙</span><b>Monedas y billetes</b><p>Representan diferentes cantidades de dinero.</p></div><div class="info-tile"><span>📱</span><b>Dinero digital</b><p>Se utiliza mediante medios electrónicos.</p></div><div class="info-tile"><span>🤝</span><b>Intercambio</b><p>Permite obtener productos y servicios.</p></div></div>
+              <div class="callout"><b>¿Por qué tiene valor?</b><p>Porque las personas y las sociedades aceptamos el dinero para intercambiarlo por productos y servicios. Su valor se expresa en cantidades: por ejemplo, $50.000 representan más dinero que $2.000.</p></div>
+              <h3>Un viaje por la historia</h3><p>Antes de utilizar monedas y billetes, las comunidades intercambiaban productos como semillas, alimentos y otros elementos. Con el tiempo aparecieron las monedas, los billetes y las formas de dinero digital.</p>
+              <div class="timeline"><div><i>🌾</i><b>Trueque</b><small>Intercambio de productos.</small></div><div><i>🪙</i><b>Monedas</b><small>Metales con valor acordado.</small></div><div><i>💵</i><b>Billetes</b><small>Dinero en papel.</small></div><div><i>📲</i><b>Dinero digital</b><small>Pagos electrónicos.</small></div></div>
+              <div class="resource-box"><div class="resource-icon">▶</div><div><b>Recurso audiovisual: ¡Descubramos juntos el mundo del dinero!</b><p>Observa un video sobre qué es el dinero, cómo surgió y cómo lo utilizamos. El enlace audiovisual debe ser agregado por el docente cuando esté disponible.</p><span class="tag tag-gray">Recurso por incorporar</span></div></div>
+              <button class="btn btn-primary mark-complete" data-complete="money">Marcar contenido como revisado ✓</button>
+            </article>
+            <article class="panel lesson-pane" id="lesson-saving">
+              <div class="lesson-hero green-hero"><span>🐷</span><div><span class="unit-label">MÓDULO 2 · APRENDIZAJE</span><h2>¿Qué es ahorrar?</h2><p>Pequeños hábitos pueden lograr grandes cosas.</p></div></div>
+              <p>Ahorrar es guardar una parte del dinero que recibimos o tenemos, en lugar de gastarlo todo. Podemos guardarlo en una alcancía, una cuenta de ahorros o un lugar seguro para utilizarlo más adelante.</p>
+              <h3>¿Por qué es importante ahorrar?</h3>
+              <div class="benefit-list"><div>🎯 <span><b>Cumplir sueños</b><small>Reunir dinero para una meta.</small></span></div><div>🛟 <span><b>Estar preparados</b><small>Contar con recursos ante una necesidad.</small></span></div><div>🧠 <span><b>Evitar gastos innecesarios</b><small>Pensar antes de comprar.</small></span></div><div>📊 <span><b>Organizar el dinero</b><small>Distribuir entre gastos y ahorro.</small></span></div></div>
+              <div class="callout green-callout"><b>Recuerda, pequeño guardián</b><p>No necesitas tener mucho dinero para comenzar a ahorrar. Lo importante es guardar un poquito cada vez y ser constante.</p></div>
+              <div class="reflection"><b>Para pensar</b><p>Si recibes $10.000, ¿guardarías una parte para el futuro o gastarías todo de una vez? ¿Por qué?</p><textarea id="savingReflection" placeholder="Escribe aquí tu reflexión..."></textarea><button class="btn btn-outline save-reflection" data-reflection="savingReflection">Guardar reflexión</button><span class="save-message" id="savingReflectionStatus"></span></div>
+              <button class="btn btn-primary mark-complete" data-complete="saving">Marcar contenido como revisado ✓</button>
+            </article>
+            <article class="panel lesson-pane" id="lesson-planning">
+              <div class="lesson-hero purple-hero"><span>🗓️</span><div><span class="unit-label">MÓDULO 2 · APLICACIÓN</span><h2>Planificar mi dinero</h2><p>Organizar hoy para alcanzar metas mañana.</p></div></div>
+              <p>Planificar nuestro dinero significa organizarlo y decidir con anticipación cómo lo vamos a utilizar. Es pensar cuánto tenemos, qué necesitamos comprar, cuánto queremos ahorrar y qué podemos dejar para después.</p>
+              <div class="callout"><b>Un ejemplo</b><p>Si recibes $10.000, puedes decidir guardar $3.000 y utilizar los $7.000 restantes para comprar algo que necesites o desees.</p></div>
+              <h3>Planificar nos ayuda a...</h3><ul class="check-list large"><li><span>✓</span> Organizar nuestros gastos.</li><li><span>✓</span> Ahorrar para nuestras metas.</li><li><span>✓</span> Evitar compras innecesarias.</li><li><span>✓</span> Aprovechar mejor el dinero.</li><li><span>✓</span> Tomar decisiones responsables.</li></ul>
+              <button class="btn btn-primary mark-complete" data-complete="planning">Marcar contenido como revisado ✓</button>
+            </article>
+            <article class="panel lesson-pane" id="lesson-shop">
+              <div class="lesson-hero blue-hero"><span>🛍️</span><div><span class="unit-label">RETO INTERACTIVO · 15 MIN</span><h2>¡Vamos de compras!</h2><p>Tienes $10.000 ficticios. Elige con inteligencia.</p></div></div>
+              <p>Selecciona productos de la tienda virtual sin superar tu presupuesto. Observa cuánto gastas y cuánto dinero te sobra.</p>
+              <div class="shop-game"><div class="shop-top"><b>TIENDA DE LOS GUARDIANES</b><span>Presupuesto: <strong>$10.000</strong></span></div><div class="product-grid" id="productGrid"></div><div class="cart-summary"><div><small>Total de compra</small><strong id="shopTotal">$0</strong></div><div><small>Dinero restante</small><strong id="shopRemaining">$10.000</strong></div><button class="btn btn-primary" id="checkShop">Comprobar compra</button></div><p class="feedback" id="shopFeedback" aria-live="polite">¡Elige los productos que deseas llevar!</p><button class="btn btn-outline" id="resetShop">Reiniciar tienda</button></div>
+              <button class="btn btn-primary mark-complete" data-complete="shop">Marcar reto como completado ✓</button>
+            </article>
+            <article class="panel lesson-pane" id="lesson-budget">
+              <div class="lesson-hero green-hero"><span>📒</span><div><span class="unit-label">RETO PRÁCTICO</span><h2>Mi plan de $20.000</h2><p>Decide cómo distribuir tus recursos.</p></div></div>
+              <p>Imagina que recibes $20.000. Distribuye el dinero entre ahorro, necesidades y deseos. ¡Tu presupuesto debe sumar exactamente $20.000!</p>
+              <div class="budget-game"><div class="budget-total">Tu dinero disponible <strong>$20.000</strong></div><label>Ahorro <output id="saveOut">$5.000</output><input type="range" id="saveRange" min="0" max="20000" step="500" value="5000"></label><label>Necesidades <output id="needOut">$10.000</output><input type="range" id="needRange" min="0" max="20000" step="500" value="10000"></label><label>Deseos <output id="wantOut">$5.000</output><input type="range" id="wantRange" min="0" max="20000" step="500" value="5000"></label><div class="budget-result"><span>Total distribuido</span><b id="budgetSum">$20.000</b></div><div class="budget-track"><span id="budgetSave"></span><span id="budgetNeed"></span><span id="budgetWant"></span></div><p id="budgetFeedback" class="feedback">¡Muy bien! Has distribuido todo tu dinero.</p><button class="btn btn-primary" id="saveBudget">Guardar mi planificación</button></div>
+              <button class="btn btn-primary mark-complete" data-complete="budget">Marcar reto como completado ✓</button>
+            </article>
+          </div>
+        </div>
       </section>
+
+      <section class="page" id="page-tema2">
+        <div class="page-title"><div class="eyebrow">TEMA 2 · CONSUMO RESPONSABLE</div><h1>Lo necesito o lo quiero</h1><p>Aprende a diferenciar lo indispensable de aquello que te gustaría tener.</p></div>
+        <div class="lesson-hero peach-hero wide-hero"><span>🛒</span><div><span class="unit-label">¡PIENSA ANTES DE ELEGIR!</span><h2>Una decisión inteligente comienza con una pregunta</h2><p>¿Realmente lo necesito para vivir bien o simplemente me gustaría tenerlo?</p></div></div>
+        <div class="two-concepts">
+          <article class="concept-card need-card"><div class="concept-icon">🏠</div><span class="tag tag-green">NECESIDAD</span><h2>¿Lo necesitas?</h2><p>Una necesidad es algo importante para vivir bien, estar sanos y sentirnos seguros.</p><div class="example-chips"><span>🥗 Alimentación</span><span>💧 Agua</span><span>🏡 Vivienda</span><span>👕 Ropa</span><span>📚 Educación</span></div></article>
+          <article class="concept-card want-card"><div class="concept-icon">🎮</div><span class="tag tag-orange">DESEO</span><h2>¿Lo quieres?</h2><p>Un deseo es algo que nos gustaría tener o comprar, pero que no es indispensable para vivir.</p><div class="example-chips"><span>🧸 Juguete nuevo</span><span>🎮 Videojuego</span><span>🍬 Dulces</span><span>🚲 Bicicleta moderna</span></div></article>
+        </div>
+        <div class="panel comparison-panel"><div class="eyebrow">APRENDE A DIFERENCIAR</div><h3>Antes de gastar, hazte estas preguntas</h3><div class="compare-row"><span>¿Es indispensable para mi bienestar?</span><b class="answer-yes">Sí → Necesidad</b></div><div class="compare-row"><span>¿Puedo esperar para conseguirlo?</span><b class="answer-maybe">Sí → Puede ser un deseo</b></div><div class="compare-row"><span>¿Ya cubrí lo que realmente necesito?</span><b class="answer-yes">Primero las necesidades</b></div><div class="callout"><b>Recuerda</b><p>Primero debemos satisfacer nuestras necesidades y después, si tenemos la posibilidad, podemos pensar en cumplir nuestros deseos.</p></div></div>
+        <div class="panel classify-panel"><div class="panel-head"><div><div class="eyebrow">ACTIVIDAD INTERACTIVA</div><h3>Clasifica cada situación</h3><p>Selecciona si cada elemento es una necesidad o un deseo.</p></div><span class="tag tag-blue">5 preguntas</span></div><div id="classifyGame"></div><div class="classify-footer"><span id="classifyProgress">0 de 5 respondidas</span><button class="btn btn-primary" id="checkClassify">Comprobar respuestas</button></div><p class="feedback" id="classifyFeedback" aria-live="polite"></p></div>
+        <div class="panel story-panel"><div class="eyebrow">LECTURA · LAS HISTORIAS DE TOMÁS</div><h3>Tomás aprende a elegir</h3><p>Acompaña a Tomás en tres situaciones cotidianas. Lee cada historia y piensa qué decisión sería más responsable.</p><div class="story-grid"><article><span>01</span><h4>Un día en la tienda</h4><p>Tomás tiene dinero para comprar su merienda. Ve también un juguete que le gusta mucho. Decide comprar primero su alimento y guardar el resto para pensar con calma en el juguete.</p></article><article><span>02</span><h4>La lista escolar</h4><p>Al iniciar clases, Tomás necesita cuadernos y lápices. Aunque desea una mochila nueva, revisa si la que tiene todavía sirve. Compra primero los útiles que necesita.</p></article><article><span>03</span><h4>Un sueño por cumplir</h4><p>Tomás quiere una bicicleta. En vez de gastar todo su dinero en dulces, decide ahorrar una pequeña cantidad cada semana para acercarse a su meta.</p></article></div><button class="btn btn-primary mark-complete" data-complete="stories">Marcar lectura como completada ✓</button></div>
+        <div class="panel reflection-panel"><div class="eyebrow">FORO DE REFLEXIÓN</div><h3>¡Yo también puedo tomar buenas decisiones!</h3><p>Comparte un ejemplo de una situación en la que hayas tenido que elegir entre algo que necesitabas y algo que deseabas. Lee las ideas de tus compañeros y comenta con respeto.</p><label for="forumText">Mi reflexión</label><textarea id="forumText" placeholder="Escribe tu respuesta con tus propias palabras..."></textarea><div class="forum-prompts"><span>💬 ¿Qué elegiste?</span><span>💬 ¿Por qué?</span><span>💬 ¿Qué aprendiste?</span></div><button class="btn btn-primary" id="saveForum">Guardar mi reflexión</button><span class="save-message" id="forumStatus"></span><p class="small-note">Esta versión guarda tu reflexión en este dispositivo. Para un foro compartido con otros estudiantes se requiere conectar una plataforma o servicio externo.</p></div>
+      </section>
+
+      <section class="page" id="page-evaluaciones">
+        <div class="page-title"><div class="eyebrow">COMPRUEBA LO QUE SABES</div><h1>Evaluaciones del curso</h1><p>Lee con atención, piensa en cada situación y selecciona una respuesta.</p></div>
+        <div class="evaluation-grid">
+          <article class="panel evaluation-card"><div class="eval-icon blue">💰</div><span class="unit-label">TEMA 1 · DINERO Y AHORRO</span><h3>El dinero, el ahorro y la planificación</h3><p>Preguntas de selección múltiple sobre el uso del dinero, el ahorro y la organización de recursos.</p><div class="eval-meta"><span>5 preguntas</span><span>Intentos de práctica ilimitados</span></div><button class="btn btn-primary" data-start-quiz="quiz1">Iniciar evaluación →</button></article>
+          <article class="panel evaluation-card"><div class="eval-icon peach">🧠</div><span class="unit-label">TEMA 2 · NECESIDADES Y DESEOS</span><h3>Lo necesito o lo quiero</h3><p>6 preguntas de única respuesta. Tiempo sugerido: 20 minutos. Se aprueba con 80 %.</p><div class="eval-meta"><span>6 preguntas</span><span>Máximo 2 intentos</span></div><button class="btn btn-primary" data-start-quiz="quiz2">Iniciar evaluación →</button></article>
+        </div>
+        <div class="panel weighting"><div class="eyebrow">VALORACIÓN DEL APRENDIZAJE</div><h3>¿Cómo se valora tu proceso?</h3><p>Distribución definida en el diseño instruccional del curso.</p><div class="weight-bars"><div><span>Actividades interactivas y juegos</span><b>30 %</b><i><em style="width:30%"></em></i></div><div><span>Aplicación práctica</span><b>25 %</b><i><em style="width:25%"></em></i></div><div><span>Evaluaciones de selección múltiple</span><b>20 %</b><i><em style="width:20%"></em></i></div><div><span>Foros y reflexiones</span><b>15 %</b><i><em style="width:15%"></em></i></div><div><span>Lecturas y recursos audiovisuales</span><b>10 %</b><i><em style="width:10%"></em></i></div></div></div>
+        <div class="panel quiz-panel hidden" id="quizPanel"><div class="quiz-top"><div><div class="eyebrow">EVALUACIÓN EN CURSO</div><h2 id="quizTitle">Evaluación</h2></div><div class="quiz-clock" id="quizClock"></div></div><div class="quiz-progress"><span id="quizProgressBar"></span></div><div id="quizQuestions"></div><div class="quiz-actions"><button class="btn btn-outline" id="quizCancel">Salir</button><button class="btn btn-primary" id="quizSubmit">Finalizar evaluación</button></div><div id="quizResult" class="quiz-result hidden"></div></div>
+      </section>
+
+      <section class="page" id="page-recursos">
+        <div class="page-title"><div class="eyebrow">MATERIAL DE APOYO</div><h1>Biblioteca de recursos</h1><p>Consulta las lecturas y materiales propuestos para profundizar en cada tema.</p></div>
+        <div class="resource-list">
+          <article class="panel resource-item"><div class="resource-icon book">📘</div><div><span class="unit-label">LECTURA · TEMA 1</span><h3>El gran viaje del dinero</h3><p>Material de lectura sobre educación financiera, ingresos, gastos y ahorro mediante cuentos, teatro y juegos.</p><a class="text-link" href="https://drive.google.com/file/d/1U3cMlJJ-GN0dWF0wzVs4UcUMDAvq4RtX/view?usp=sharing" target="_blank" rel="noopener">Abrir lectura ↗</a></div></article>
+          <article class="panel resource-item"><div class="resource-icon book">📗</div><div><span class="unit-label">LECTURA COMPLEMENTARIA</span><h3>Material de apoyo del curso</h3><p>Consulta el libro de apoyo compartido para los módulos 1 y 2.</p><a class="text-link" href="https://share.gemini.google/8bH82zrxJnQr" target="_blank" rel="noopener">Consultar material ↗</a></div></article>
+          <article class="panel resource-item"><div class="resource-icon play">▶</div><div><span class="unit-label">RECURSO EXTERNO · TEMA 1</span><h3>La aventura de ahorrar para conseguir una bicicleta</h3><p>Juego externo sugerido en el diseño instruccional. La disponibilidad depende del sitio de origen.</p><a class="text-link" href="https://games.com.info/es/juegos/ahorra-para-la-bici/" target="_blank" rel="noopener">Visitar recurso ↗</a></div></article>
+          <div class="notice"><b>Nota para el docente</b><p>El documento base incluye espacios marcados como «link» para videos, infografías y actividades que no contienen una URL funcional. Esos recursos se identifican aquí como pendientes de incorporación; puedes añadir sus enlaces editando <code>js/app.js</code>.</p></div>
+        </div>
+      </section>
+
+      <footer class="footer"><span>© Guardianes del Dinero · Aula virtual</span><span>Aprender, ahorrar y decidir responsablemente.</span></footer>
     </main>
-
-    <footer><div class="footer-brand">🐷 <b>Guardianes del Dinero</b></div><p>Curso virtual de educación financiera para niños · Aprende, ahorra y sueña.</p><span>Hecho para aprender jugando ✨</span></footer>
   </div>
 
-  <div class="modal-backdrop" id="registerModal">
-    <div class="modal">
-      <button class="modal-close" id="closeModal" aria-label="Cerrar">×</button>
-      <div class="modal-mascot">🐷</div><span class="eyebrow">¡BIENVENIDO A LA AVENTURA!</span><h2>Primero, dinos quién eres</h2><p>Escribe tu nombre y elige un avatar para personalizar tu recorrido.</p>
-      <form id="registerForm"><label for="studentName">Nombre del estudiante</label><input id="studentName" maxlength="24" placeholder="Escribe tu nombre" required><label>Elige tu avatar</label><div class="avatar-picker"><label><input type="radio" name="avatar" value="🦊" checked><span>🦊</span></label><label><input type="radio" name="avatar" value="🐼"><span>🐼</span></label><label><input type="radio" name="avatar" value="🐸"><span>🐸</span></label><label><input type="radio" name="avatar" value="🦁"><span>🦁</span></label><label><input type="radio" name="avatar" value="🐵"><span>🐵</span></label><label><input type="radio" name="avatar" value="🐰"><span>🐰</span></label></div><button class="btn btn-primary btn-block" type="submit">¡Crear mi perfil! 🚀</button></form>
-      <small class="muted">Tu perfil y avance se guardan únicamente en este navegador.</small>
-    </div>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="js/actividades.js"></script>
-  <script src="js/evaluaciones.js"></script>
+  <div class="modal-backdrop hidden" id="welcomeModal"><div class="modal"><button class="modal-close" id="closeWelcome" aria-label="Cerrar">×</button><div class="modal-emblem">✦</div><div class="eyebrow">BIENVENIDO A TU AULA</div><h2>¡Hola, pequeño guardián!</h2><p>Este curso es de acceso libre. No necesitas crear una cuenta: tu avance se guardará en este navegador.</p><label for="studentName">¿Cómo te gustaría que te llamemos? <small>(opcional)</small></label><input id="studentName" type="text" maxlength="30" placeholder="Escribe tu nombre"><button class="btn btn-primary full" id="startWelcome">Entrar al curso</button><small class="privacy-note">No escribas datos personales sensibles. Puedes continuar sin ingresar un nombre.</small></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="js/app.js"></script>
 </body>
 </html>
