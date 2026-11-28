@@ -1,62 +1,27 @@
-# Guardianes del Dinero – Aula virtual
+# Guardianes del Dinero
 
-Proyecto web estático de educación financiera para niños, diseñado para publicarse en **GitHub Pages**.
-
-## Contenido incluido
-
-- Página de inicio con panel de progreso.
-- Ruta de aprendizaje y navegación tipo LMS.
-- Tema 1: Descubriendo el mundo del dinero.
-  - Qué es el dinero, su valor y evolución.
-  - Ahorro y planificación financiera.
-  - Tienda virtual con presupuesto de $10.000 COP.
-  - Planificador interactivo de $20.000 COP.
-- Tema 2: Lo necesito o lo quiero.
-  - Necesidades y deseos.
-  - Historias de Tomás.
-  - Actividad interactiva de clasificación.
-  - Espacio de reflexión tipo foro.
-- Evaluaciones interactivas:
-  - Tema 1: cinco preguntas.
-  - Tema 2: seis preguntas, 20 minutos, máximo dos intentos y aprobación desde 80 %.
-- Distribución de evaluación según el documento instruccional: 30 %, 25 %, 20 %, 15 % y 10 %.
-- Progreso, reflexiones y resultados guardados localmente en el navegador.
+Curso virtual infantil de educación financiera, preparado como sitio estático para GitHub Pages.
 
 ## Publicar en GitHub Pages
-
-1. Descomprime `guardianes-del-dinero-github-pages.zip`.
-2. Crea un repositorio en GitHub, por ejemplo `guardianes-del-dinero`.
-3. Sube **el contenido** de esta carpeta al directorio raíz del repositorio. El archivo `index.html` debe quedar en la raíz.
+1. Descomprime `guardianes_del_dinero.zip`.
+2. Crea un repositorio en GitHub.
+3. Sube el contenido de esta carpeta (debe quedar `index.html` en la raíz del repositorio).
 4. En GitHub abre **Settings → Pages**.
 5. En **Build and deployment**, selecciona **Deploy from a branch**.
-6. Selecciona la rama `main` y la carpeta `/ (root)`. Guarda.
-7. Espera a que GitHub Pages publique el sitio. La dirección tendrá el formato `https://TU-USUARIO.github.io/guardianes-del-dinero/`.
+6. Selecciona la rama `main` y la carpeta `/ (root)`, guarda y espera la publicación.
+7. Abre la URL que GitHub Pages muestra en esa sección.
 
-## Personalizar recursos audiovisuales
+## Funcionalidades
+- Navegación responsive para computador, tableta y celular.
+- Temas de aprendizaje, lecturas y enlaces externos del diseño instruccional.
+- Tienda virtual con presupuesto ficticio de $10.000.
+- Planificador de $20.000.
+- Juego de clasificación de necesidades y deseos.
+- Foros de reflexión con almacenamiento local del navegador.
+- Evaluación interactiva de seis preguntas, 20 minutos, dos intentos y aprobación desde 80 %.
+- Progreso, estrellas, monedas e insignias guardados con `localStorage`.
 
-El documento Word de base menciona videos, infografías y algunos enlaces como “link”, pero no incluye las direcciones de todos esos recursos. Para evitar enlaces inventados, el sitio los señala como pendientes de incorporación. Cuando tengas las URLs definitivas, puedes agregarlas editando `index.html` o `js/app.js`.
+## Importante
+Este proyecto es una versión estática: no incluye cuentas, servidor, base de datos ni foros compartidos. El progreso y las reflexiones se almacenan únicamente en el navegador y dispositivo donde se utiliza el curso. Los enlaces a videos, lecturas, Genially y Kahoot son recursos externos y dependen de su disponibilidad y permisos.
 
-## Alcance técnico importante
-
-- El curso es de **acceso libre**: no exige registro ni contraseña.
-- Es una aplicación estática, sin servidor ni base de datos.
-- El progreso y los textos de reflexión se guardan en `localStorage` del navegador/dispositivo. No se sincronizan entre equipos ni se comparten con el docente.
-- El espacio de foro es una reflexión individual local, no un foro público entre estudiantes. Para publicar aportes y comentarios compartidos se necesita conectar un LMS o backend.
-- Las evaluaciones funcionan en el navegador; no generan actas oficiales ni reportes centralizados.
-- Los enlaces a materiales externos dependen de la disponibilidad de sus sitios de origen.
-
-## Estructura
-
-```text
-guardianes-del-dinero/
-├── index.html
-├── styles.css
-├── js/
-│   └── app.js
-├── assets/
-└── README.md
-```
-
-## Ejecutar localmente
-
-Abre `index.html` en un navegador moderno. Para una experiencia idéntica a GitHub Pages, puedes servir la carpeta con cualquier servidor estático local.
+Los relatos de Tomás se presentan como escenas didácticas breves basadas en los aprendizajes descritos en el documento instruccional; no sustituyen el texto íntegro de las lecturas originales.

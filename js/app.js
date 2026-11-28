@@ -1,150 +1,84 @@
-(() => {
-  const $ = (s, root=document) => root.querySelector(s);
-  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const STORAGE = 'guardianesDineroV1';
-  const defaultState = {name:'', completed:[], stars:0, reflections:{}, quizAttempts:{quiz1:0,quiz2:0}, quizBest:{}};
-  let state = {...defaultState};
-  try { state = {...defaultState, ...JSON.parse(localStorage.getItem(STORAGE) || '{}')}; } catch(e) {}
-  const save = () => { try { localStorage.setItem(STORAGE, JSON.stringify(state)); } catch(e) {} updateProgress(); };
-  const money = n => '$' + Number(n).toLocaleString('es-CO');
-  const toast = msg => { const el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); };
-  const completedTotal = () => state.completed.length;
-  function updateProgress(){
-    const total=9, done=Math.min(completedTotal(),total), pct=Math.round(done/total*100);
-    $('#progressPercent').textContent=pct+'%'; $('#progressBar').style.width=pct+'%';
-    $('#completedCount').textContent=done; $('#starCount').textContent=state.stars;
-    $$('.mark-complete').forEach(b=>{if(state.completed.includes(b.dataset.complete)){b.textContent='Completado ✓';b.classList.add('completed-btn');}});
-  }
-  function showPage(name){
-    const id=name==='inicio'?'inicio':name;
-    $$('.page').forEach(p=>p.classList.toggle('active-page',p.id==='page-'+id));
-    $$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.nav===id || (id==='tema1'&&a.dataset.nav==='tema1') || (id==='tema2'&&a.dataset.nav==='tema2')));
-    const labels={inicio:'Inicio',ruta:'Ruta de aprendizaje',tema1:'Descubriendo el dinero',tema2:'Lo necesito o lo quiero',evaluaciones:'Evaluaciones',recursos:'Biblioteca de recursos'};
-    $('#pageCrumb').textContent=labels[id]||'Inicio';
-    $('#sidebar').classList.remove('open');
-    window.scrollTo({top:0,behavior:'smooth'});
-  }
-  function route(){
-    const hash=(location.hash||'#inicio').slice(1);
-    const valid=['inicio','ruta','tema1','tema2','evaluaciones','recursos'];
-    showPage(valid.includes(hash)?hash:'inicio');
-  }
-  window.addEventListener('hashchange',route); route();
-  $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const KEY='guardianesDinero_v1';
+const state=JSON.parse(localStorage.getItem(KEY)||'{"completed":[],"stars":0,"coins":0,"badges":[],"attempts":0,"quizPassed":false}');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));renderProgress()}
+function renderProgress(){
+  const completed=state.completed.length, pct=Math.round(completed/3*100);
+  $('#welcomeProgress').textContent=pct+' % completado';$('#welcomeBar').style.width=pct+'%';
+  $('#progressText').textContent=pct+' %';$('#progressBar').style.width=pct+'%';
+  $('#stars').textContent=state.stars;$('#coins').textContent=state.coins;$('#badges').textContent=state.badges.length;
+  const labels=['Explorador del dinero','Guardián del ahorro','Experto en decisiones'];
+  $('#badgeList').innerHTML=labels.map((x,i)=>`<div class="badge-item ${state.badges.includes(x)?'':'locked'}">${state.badges.includes(x)?'🏅':'🔒'} ${x}</div>`).join('');
+}
+function award(name,stars=1,coins=5){
+ if(!state.completed.includes(name)){state.completed.push(name);state.stars+=stars;state.coins+=coins;}
+ const mapping={tema1:'Explorador del dinero',tema2:'Guardián del ahorro',quiz:'Experto en decisiones'};
+ if(mapping[name]&&!state.badges.includes(mapping[name]))state.badges.push(mapping[name]);
+ save();
+}
+renderProgress();
+$('#menuToggle').addEventListener('click',()=>$('#mainNav').classList.toggle('show'));
+$$('#mainNav a').forEach(a=>a.addEventListener('click',()=>$('#mainNav').classList.remove('show')));
+$$('.topic-tab').forEach(b=>b.addEventListener('click',()=>{
+ $$('.topic-tab').forEach(x=>x.classList.toggle('active',x===b));
+ $$('.topic-panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.topic));
+}));
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.open).classList.add('open')));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.remove('open')));
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+$$('[data-complete]').forEach(b=>b.addEventListener('click',()=>{award(b.dataset.complete,2,10);b.textContent='¡Tema completado! ✓';b.disabled=true}));
 
-  // Welcome is optional; the course is fully open without an account.
-  if(!sessionStorage.getItem('gdWelcomeSeen')) $('#welcomeModal').classList.remove('hidden');
-  $('#closeWelcome').addEventListener('click',()=>{sessionStorage.setItem('gdWelcomeSeen','1');$('#welcomeModal').classList.add('hidden');});
-  $('#startWelcome').addEventListener('click',()=>{const name=$('#studentName').value.trim();if(name){state.name=name;save();}sessionStorage.setItem('gdWelcomeSeen','1');$('#welcomeModal').classList.add('hidden');toast(name?`¡Bienvenido, ${name}!`:'¡Tu aventura comienza!');});
-  if(state.name) $('#studentName').value=state.name;
+// Shop game
+const products=[['🍎','Manzana',2000],['🧃','Jugo',3000],['📓','Cuaderno',4000],['🍪','Galletas',2500],['✏️','Lápiz',1500]];
+$('#shopGrid').innerHTML=products.map((p,i)=>`<div class="shop-item"><span>${p[0]}</span><label>${p[1]}<small>${money(p[2])}</small></label><input type="number" min="0" max="10" value="0" data-price="${p[2]}" aria-label="Cantidad de ${p[1]}"></div>`).join('');
+function money(n){return '$'+Number(n).toLocaleString('es-CO')}
+function updateShop(){let total=$$('#shopGrid input').reduce((s,i)=>s+(+i.value||0)*(+i.dataset.price),0);$('#shopTotal').textContent=money(total);$('#shopRemaining').textContent=money(10000-total);$('#shopRemaining').style.color=total>10000?'#c44':'#23885e'}
+$$('#shopGrid input').forEach(i=>i.addEventListener('input',updateShop));updateShop();
+$('#finishShop').addEventListener('click',()=>{let total=$$('#shopGrid input').reduce((s,i)=>s+(+i.value||0)*(+i.dataset.price),0);let msg=$('#shopMessage');if(total===0){msg.textContent='Selecciona al menos un producto.';msg.className='feedback result-bad'}else if(total>10000){msg.textContent='¡Ups! Superaste los $10.000. Intenta elegir otros productos.';msg.className='feedback result-bad'}else{msg.textContent=`¡Muy bien! Gastaste ${money(total)} y te sobraron ${money(10000-total)}. ¡Compra dentro de tu presupuesto!`;msg.className='feedback result-good';award('shop',2,10)}});
 
-  // Tabs and lesson completion.
-  $$('.lesson-tab').forEach(btn=>btn.addEventListener('click',()=>{
-    $$('.lesson-tab').forEach(x=>x.classList.toggle('selected',x===btn));
-    $$('.lesson-pane').forEach(x=>x.classList.toggle('show',x.id==='lesson-'+btn.dataset.lesson));
-  }));
-  $$('.mark-complete').forEach(btn=>btn.addEventListener('click',()=>{
-    const key=btn.dataset.complete;if(!state.completed.includes(key)){state.completed.push(key);state.stars+=10;save();toast('¡Misión completada! Ganaste 10 estrellas.');}
-    btn.textContent='Completado ✓';btn.classList.add('completed-btn');
-  }));
+// Budget planner
+function budgetUpdate(){let vals=['saveAmount','spendAmount','otherAmount'].map(id=>Math.max(0,+$('#'+id).value||0));let total=vals.reduce((a,b)=>a+b,0);$('#budgetTotal').textContent=money(total);$('#budgetLeft').textContent=money(20000-total);$('#budgetLeft').style.color=total===20000?'#23885e':'#c46a35'}
+$$('.budget-fields input').forEach(i=>i.addEventListener('input',budgetUpdate));budgetUpdate();
+$('#checkBudget').addEventListener('click',()=>{let vals=['saveAmount','spendAmount','otherAmount'].map(id=>Math.max(0,+$('#'+id).value||0));let total=vals.reduce((a,b)=>a+b,0);let msg=$('#budgetMessage');if(total!==20000){msg.textContent=`Tu plan suma ${money(total)}. Ajusta las cantidades hasta completar $20.000.`;msg.className='feedback result-bad'}else if(vals[0]===0){msg.textContent='¡Recuerda reservar una parte para el ahorro y tus metas!';msg.className='feedback result-bad'}else{msg.textContent='¡Excelente planificación! Has distribuido todo tu dinero y reservado una parte para ahorrar.';msg.className='feedback result-good';award('budget',2,10)}});
 
-  // Reflection storage on this browser.
-  $$('.save-reflection').forEach(btn=>{
-    const id=btn.dataset.reflection;if(state.reflections[id]) $('#'+id).value=state.reflections[id];
-    btn.addEventListener('click',()=>{state.reflections[id]=$('#'+id).value.trim();save();$('#'+id+'Status').textContent='Guardado en este dispositivo.';});
-  });
-  if(state.reflections.forumText) $('#forumText').value=state.reflections.forumText;
-  $('#saveForum').addEventListener('click',()=>{state.reflections.forumText=$('#forumText').value.trim();save();$('#forumStatus').textContent=' Reflexión guardada en este dispositivo.';toast('Tu reflexión quedó guardada.');});
+// Needs and wants classification
+const classify=[['Agua','Necesidad'],['Videojuego','Deseo'],['Alimentos','Necesidad'],['Juguete nuevo','Deseo'],['Vivienda','Necesidad'],['Dulces','Deseo']];
+let classIndex=0;
+function renderClassify(){let [name]=classify[classIndex];$('#classifyGame').innerHTML=`<div class="classify-item"><b>${['💧','🎮','🥗','🧸','🏠','🍬'][classIndex]} ${name}</b><select id="classChoice"><option value="">Elige una categoría</option><option>Necesidad</option><option>Deseo</option></select></div><small>Elemento ${classIndex+1} de ${classify.length}</small>`;$('#classifyFeedback').textContent='';$('#nextClassify').textContent='Comprobar'}
+$('#classifyGame').closest('.modal').addEventListener('click',()=>{});
+$('#classifyModal').addEventListener('transitionend',()=>{});
+$('#classifyModal').querySelector('.modal-card').addEventListener('click',e=>e.stopPropagation());
+$('#classifyModal').addEventListener('click',e=>{if(e.target===$('#classifyModal'))$('#classifyModal').classList.remove('open')});
+let classScore=0, classChecked=false;
+$('#nextClassify').addEventListener('click',()=>{let choice=$('#classChoice')?.value;if(!classChecked){if(!choice){$('#classifyFeedback').textContent='Selecciona una respuesta.';return}if(choice===classify[classIndex][1]){classScore++;$('#classifyFeedback').textContent='¡Correcto! Muy bien pensado.';$('#classifyFeedback').className='feedback result-good'}else{$('#classifyFeedback').textContent=`¡Sigue aprendiendo! ${classify[classIndex][0]} es ${classify[classIndex][1].toLowerCase()}.` ;$('#classifyFeedback').className='feedback result-bad'}classChecked=true;$('#nextClassify').textContent=classIndex===5?'Ver resultado':'Siguiente';return}
+ if(classIndex<5){classIndex++;classChecked=false;renderClassify()}else{$('#classifyGame').innerHTML=`<h3>¡Terminaste el reto!</h3><p>Respuestas correctas: ${classScore} de 6.</p>`;$('#classifyFeedback').textContent=classScore>=5?'¡Excelente trabajo, Guardián!':'¡Buen esfuerzo! Repasa las diferencias y vuelve a intentarlo.';$('#nextClassify').textContent='Volver a jugar';$('#nextClassify').onclick=()=>{classIndex=0;classScore=0;classChecked=false;renderClassify();$('#nextClassify').textContent='Comprobar';$('#nextClassify').onclick=null};if(classScore>=5)award('classify',2,10)}
+});
+renderClassify();
 
-  // Virtual shop with $10,000 COP budget.
-  const products=[['Manzana','🍎',2000],['Jugo','🧃',3000],['Cuaderno','📓',4000],['Galletas','🍪',2500],['Lápiz','✏️',1500]];
-  let cart=new Set();
-  function renderShop(){
-    $('#productGrid').innerHTML=products.map((p,i)=>`<div class="product"><div class="emoji">${p[1]}</div><b>${p[0]}</b><small>${money(p[2])}</small><button data-product="${i}" class="${cart.has(i)?'added':''}">${cart.has(i)?'Agregado ✓':'Agregar +'}</button></div>`).join('');
-    const total=[...cart].reduce((s,i)=>s+products[i][2],0);
-    $('#shopTotal').textContent=money(total);$('#shopRemaining').textContent=money(10000-total);
-    $('#shopRemaining').style.color=total>10000?'#bd594e':'#26845f';
-    $$('#productGrid button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.product;cart.has(i)?cart.delete(i):cart.add(i);renderShop();}));
-  }
-  renderShop();
-  $('#checkShop').addEventListener('click',()=>{
-    const total=[...cart].reduce((s,i)=>s+products[i][2],0);
-    $('#shopFeedback').textContent=total===0?'Selecciona al menos un producto.':total>10000?'¡Te pasaste del presupuesto! Quita algún producto e inténtalo de nuevo.':`¡Muy bien! Gastaste ${money(total)} y te sobraron ${money(10000-total)}.`;
-    if(total>0&&total<=10000){if(!state.completed.includes('shop')){state.completed.push('shop');state.stars+=10;save();}toast('¡Compra dentro del presupuesto!');}
-  });
-  $('#resetShop').addEventListener('click',()=>{cart.clear();renderShop();$('#shopFeedback').textContent='¡Elige los productos que deseas llevar!';});
+// Forums, saved only in this browser
+[['forumOne','answerOne','forum1'],['forumTwo','answerTwo','forum2']].forEach(([formId,outId,key])=>{
+ const form=$('#'+formId), area=$('textarea',form), out=$('#'+outId);
+ if(localStorage.getItem(key))out.textContent='Tu reflexión guardada: '+localStorage.getItem(key);
+ form.addEventListener('submit',e=>{e.preventDefault();localStorage.setItem(key,area.value.trim());out.textContent='✓ Tu reflexión quedó guardada en este dispositivo.';award(key,1,5)});
+});
 
-  // Budget planner: three sliders must total exactly $20,000.
-  const ranges=['save','need','want'];
-  function updateBudget(){
-    const vals=ranges.map(k=>+$('#'+k+'Range').value),sum=vals.reduce((a,b)=>a+b,0);
-    ranges.forEach((k,i)=>$('#'+k+'Out').textContent=money(vals[i]));
-    $('#budgetSum').textContent=money(sum);$('#budgetSum').style.color=sum===20000?'#25845f':'#bd7b38';
-    $('#budgetSave').style.width=vals[0]/20000*100+'%';$('#budgetNeed').style.width=vals[1]/20000*100+'%';$('#budgetWant').style.width=vals[2]/20000*100+'%';
-    $('#budgetFeedback').textContent=sum===20000?'¡Muy bien! Has distribuido todo tu dinero.':sum<20000?`Te faltan ${money(20000-sum)} por distribuir.`:`Te excediste por ${money(sum-20000)}. Ajusta las cantidades.`;
-    return sum;
-  }
-  ranges.forEach(k=>$('#'+k+'Range').addEventListener('input',updateBudget));updateBudget();
-  $('#saveBudget').addEventListener('click',()=>{if(updateBudget()!==20000){toast('Ajusta el presupuesto para que sume $20.000.');return;}state.reflections.budget=ranges.map(k=>k+': '+$('#'+k+'Out').textContent).join(' · ');if(!state.completed.includes('budget')){state.completed.push('budget');state.stars+=10;}save();toast('¡Planificación guardada!');});
-
-  // Needs vs wants sorting.
-  const classify=[['Agua potable','💧','need'],['Un videojuego nuevo','🎮','want'],['Alimentación diaria','🥗','need'],['Un juguete de moda','🧸','want'],['Útiles escolares necesarios','📚','need']];
-  const chosen={};
-  $('#classifyGame').innerHTML=classify.map((x,i)=>`<div class="classify-item" data-row="${i}"><div><span class="classify-emoji">${x[1]}</span><span><b>${x[0]}</b><small>¿Cómo lo clasificarías?</small></span></div><div class="classify-options"><button data-choice="need">Necesidad</button><button data-choice="want">Deseo</button></div></div>`).join('');
-  $$('.classify-item').forEach(row=>$$('button',row).forEach(b=>b.addEventListener('click',()=>{const i=+row.dataset.row;chosen[i]=b.dataset.choice;$$('button',row).forEach(x=>x.classList.toggle('selected',x===b));$('#classifyProgress').textContent=Object.keys(chosen).length+' de 5 respondidas';})));
-  $('#checkClassify').addEventListener('click',()=>{
-    if(Object.keys(chosen).length!==5){$('#classifyFeedback').textContent='Responde las cinco situaciones antes de comprobar.';return;}
-    let score=0;classify.forEach((x,i)=>{const row=$(`[data-row="${i}"]`);$$('button',row).forEach(b=>{b.classList.remove('correct','incorrect');if(b.dataset.choice===x[2])b.classList.add('correct');if(b.dataset.choice===chosen[i]&&chosen[i]!==x[2])b.classList.add('incorrect');});if(chosen[i]===x[2])score++;});
-    $('#classifyFeedback').textContent=`Obtuviste ${score} de 5 respuestas correctas. ${score===5?'¡Excelente trabajo, guardián!':'Revisa los ejemplos y vuelve a intentarlo.'}`;
-    if(score>=4&&!state.completed.includes('classify')){state.completed.push('classify');state.stars+=10;save();toast('¡Reto superado!');}
-  });
-
-  // Quiz engine: question banks are original learning checks.
-  const quizzes={
-    quiz1:{title:'El dinero, el ahorro y la planificación',time:0,limit:0,questions:[
-      ['¿Para qué utilizamos principalmente el dinero?', ['Para intercambiarlo por productos y servicios','Para decorar la casa','Para que nunca se termine'],0],
-      ['¿Cuál de estos ejemplos representa una forma de dinero?', ['Una hoja de árbol','Una moneda','Una piedra cualquiera'],1],
-      ['¿Qué significa ahorrar?', ['Gastar todo el dinero','Guardar una parte para utilizarla después','Prestar siempre todo el dinero'],1],
-      ['Si recibes $10.000 y guardas $3.000, ¿cuánto puedes utilizar?', ['$3.000','$10.000','$7.000'],2],
-      ['¿Qué hacemos al planificar nuestro dinero?', ['Decidimos con anticipación cómo utilizarlo','Compramos sin mirar los precios','Gastamos primero todo lo que tenemos'],0]
-    ]},
-    quiz2:{title:'Lo necesito o lo quiero',time:20,limit:2,questions:[
-      ['¿Qué es una necesidad?', ['Algo indispensable para vivir bien y estar seguros','Un objeto que está de moda','Cualquier cosa que vemos en una tienda'],0],
-      ['¿Cuál de estos elementos es una necesidad básica?', ['Un videojuego nuevo','Agua potable','Un juguete de colección'],1],
-      ['¿Cuál de los siguientes es un deseo?', ['Alimentación','Vivienda','Un juguete nuevo'],2],
-      ['Antes de comprar algo, ¿qué pregunta nos ayuda a decidir?', ['¿Es el objeto más costoso?','¿Realmente lo necesito o simplemente lo quiero?','¿Puedo comprar dos?'],1],
-      ['Si necesitas cuadernos para estudiar y deseas un juguete, ¿qué conviene priorizar?', ['Los cuadernos necesarios','El juguete','Comprar sin revisar el dinero'],0],
-      ['¿Qué decisión muestra un consumo responsable?', ['Gastar todo sin pensar','Comprar por impulso','Cubrir las necesidades y planificar los deseos'],2]
-    ]}
-  };
-  let activeQuiz=null,quizTimer=null,remaining=0;
-  function startQuiz(id){
-    const q=quizzes[id];if(id==='quiz2'&&(state.quizAttempts[id]||0)>=q.limit){toast('Ya utilizaste los dos intentos disponibles.');return;}
-    activeQuiz=id;$('#quizPanel').classList.remove('hidden');$('#quizResult').classList.add('hidden');$('#quizTitle').textContent=q.title;
-    $('#quizQuestions').innerHTML=q.questions.map((item,i)=>`<div class="question"><h4>${i+1}. ${item[0]}</h4>${item[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"><span>${String.fromCharCode(65+j)}. ${a}</span></label>`).join('')}</div>`).join('');
-    $('#quizProgressBar').style.width='0%';
-    $$('#quizQuestions input').forEach(input=>input.addEventListener('change',updateQuizProgress));
-    remaining=q.time*60;updateClock();
-    if(quizTimer)clearInterval(quizTimer);
-    if(q.time){quizTimer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(quizTimer);finishQuiz();}},1000);$('#quizClock').classList.remove('hidden');}else $('#quizClock').classList.add('hidden');
-    $('#quizPanel').scrollIntoView({behavior:'smooth',block:'start'});
-  }
-  function updateClock(){const m=Math.floor(remaining/60),s=remaining%60;$('#quizClock').textContent=`${m}:${String(s).padStart(2,'0')}`;}
-  function updateQuizProgress(){const q=quizzes[activeQuiz],answered=q.questions.filter((_,i)=>$(`input[name="q${i}"]:checked`)).length;$('#quizProgressBar').style.width=answered/q.questions.length*100+'%';}
-  function finishQuiz(){
-    if(!activeQuiz)return;const q=quizzes[activeQuiz];if(quizTimer)clearInterval(quizTimer);
-    let score=0;q.questions.forEach((item,i)=>{const selected=$(`input[name="q${i}"]:checked`);if(selected&&+selected.value===item[2])score++;});
-    const pct=Math.round(score/q.questions.length*100),passed=pct>=80;
-    if(activeQuiz==='quiz2')state.quizAttempts.quiz2=(state.quizAttempts.quiz2||0)+1;
-    state.quizBest[activeQuiz]=Math.max(state.quizBest[activeQuiz]||0,pct);
-    if(passed&&!state.completed.includes(activeQuiz)){state.completed.push(activeQuiz);state.stars+=15;}
-    save();
-    $('#quizResult').classList.remove('hidden');$('#quizResult').innerHTML=`<h3>${passed?'¡Excelente trabajo!':'¡Sigue practicando!'}</h3><p>Resultado: <b>${score} de ${q.questions.length} (${pct} %)</b>. ${passed?'Has alcanzado el 80 % o más.':'Repasa los contenidos y vuelve a intentarlo si tienes intentos disponibles.'}</p>${activeQuiz==='quiz2'?`<p>Intentos utilizados: ${state.quizAttempts.quiz2} de 2.</p>`:''}`;
-    $('#quizSubmit').disabled=true;$('#quizSubmit').textContent='Evaluación finalizada';
-    toast(passed?'¡Evaluación aprobada!':'Evaluación registrada.');
-  }
-  $$('[data-start-quiz]').forEach(b=>b.addEventListener('click',()=>{startQuiz(b.dataset.startQuiz);$('#quizSubmit').disabled=false;$('#quizSubmit').textContent='Finalizar evaluación';}));
-  $('#quizSubmit').addEventListener('click',()=>{if(!activeQuiz)return;const q=quizzes[activeQuiz],answered=q.questions.filter((_,i)=>$(`input[name="q${i}"]:checked`)).length;if(answered<q.questions.length&&!confirm(`Has respondido ${answered} de ${q.questions.length} preguntas. ¿Deseas finalizar de todas formas?`))return;finishQuiz();});
-  $('#quizCancel').addEventListener('click',()=>{if(quizTimer)clearInterval(quizTimer);$('#quizPanel').classList.add('hidden');activeQuiz=null;});
-  updateProgress();
-})();
+// Quiz
+const questions=[
+ {q:'¿Para qué utilizamos principalmente el dinero?',a:['Para comprar productos y pagar servicios.','Para jugar únicamente.','Para reemplazar los alimentos.'],c:0,why:'El dinero permite intercambiarlo por productos y servicios.'},
+ {q:'¿Cuál de estos ejemplos es una necesidad?',a:['Un videojuego nuevo.','El agua para beber.','Un juguete de colección.'],c:1,why:'El agua es indispensable para vivir y cuidar nuestra salud.'},
+ {q:'¿Qué significa ahorrar?',a:['Gastar todo el dinero.','Guardar una parte para utilizarla después.','Comprar sin pensar.'],c:1,why:'Ahorrar es reservar una parte del dinero para el futuro o una meta.'},
+ {q:'Si recibes $10.000, ¿qué acción demuestra planificación?',a:['Gastar todo inmediatamente.','Organizar cuánto usar y cuánto guardar.','Comprar lo primero que veas.'],c:1,why:'Planificar es decidir con anticipación cómo utilizar el dinero.'},
+ {q:'¿Cuál de estos elementos suele ser un deseo?',a:['La alimentación.','La vivienda.','Un videojuego nuevo.'],c:2,why:'Un videojuego puede gustarnos, pero no es indispensable para vivir.'},
+ {q:'¿Qué debemos preguntarnos antes de comprar algo?',a:['¿Lo necesito o simplemente lo quiero?','¿Es lo más caro?','¿Puedo comprar todo?'],c:0,why:'Distinguir necesidades y deseos ayuda a tomar decisiones responsables.'}
+];
+let qIndex=0, selections=Array(6).fill(null), timeLeft=1200, timerId=null;
+function updateAttempts(){$('#attemptsLabel').textContent=`Intentos utilizados: ${state.attempts} de 2.`;$('#startQuiz').disabled=state.attempts>=2||state.quizPassed; if(state.quizPassed)$('#attemptsLabel').textContent='¡Ya aprobaste esta evaluación en este dispositivo!'}
+function drawQuestion(){let q=questions[qIndex];$('#questionCount').textContent=`Pregunta ${qIndex+1} de 6` ;$('#questionText').textContent=q.q;$('#answers').innerHTML=q.a.map((a,i)=>`<button class="answer-option ${selections[qIndex]===i?'selected':''}" data-answer="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join('');$$('[data-answer]').forEach(b=>b.addEventListener('click',()=>{selections[qIndex]=+b.dataset.answer;drawQuestion()}));$('#quizBar').style.width=((qIndex+1)/6*100)+'%';$('#prevQuestion').disabled=qIndex===0;$('#nextQuestion').classList.toggle('hidden',qIndex===5);$('#finishQuiz').classList.toggle('hidden',qIndex!==5)}
+function endQuiz(timeout=false){clearInterval(timerId);let correct=questions.reduce((s,q,i)=>s+(selections[i]===q.c?1:0),0);let pct=Math.round(correct/6*100);$('#quizArea').classList.add('hidden');$('#quizResult').classList.remove('hidden');let passed=pct>=80;$('#quizResult').innerHTML=`<div class="quiz-mascot">${passed?'🏆':'🌱'}</div><h3>${passed?'¡Felicitaciones, Guardián!':'¡Buen intento! Sigue aprendiendo.'}</h3><p>Tu resultado: <b>${correct} de 6 respuestas correctas (${pct} %)</b>.</p>${timeout?'<p>El tiempo terminó.</p>':''}<div class="answers">${questions.map((q,i)=>`<div class="answer-option">${i+1}. ${q.why} <b>${selections[i]===q.c?'✓ Correcto':'✗ Para repasar'}</b></div>`).join('')}</div><p>${passed?'Has alcanzado el 80 % necesario para aprobar.':'Necesitas al menos 80 %. Puedes revisar los temas e intentar nuevamente si te queda un intento.'}</p><button class="btn btn-primary" id="quizAgain">${passed?'Volver al curso':'Revisar resultado'}</button>`;if(passed){state.quizPassed=true;award('quiz',5,20)}else save();$('#quizAgain').addEventListener('click',()=>{$('#quizResult').classList.add('hidden');$('#quizIntro').classList.remove('hidden');updateAttempts()})}
+$('#startQuiz').addEventListener('click',()=>{if(state.attempts>=2||state.quizPassed)return;state.attempts++;save();qIndex=0;selections=Array(6).fill(null);timeLeft=1200;$('#quizIntro').classList.add('hidden');$('#quizResult').classList.add('hidden');$('#quizArea').classList.remove('hidden');drawQuestion();clearInterval(timerId);timerId=setInterval(()=>{timeLeft--;$('#timer').textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`;if(timeLeft<=0)endQuiz(true)},1000);$('#timer').textContent='20:00';updateAttempts()});
+$('#prevQuestion').addEventListener('click',()=>{if(qIndex>0){qIndex--;drawQuestion()}});
+$('#nextQuestion').addEventListener('click',()=>{if(qIndex<5){qIndex++;drawQuestion()}});
+$('#finishQuiz').addEventListener('click',()=>{if(selections.some(x=>x===null)){alert('Responde las seis preguntas antes de finalizar.');return}endQuiz(false)});
+updateAttempts();
+$('#resetProgress').addEventListener('click',()=>{if(confirm('¿Quieres reiniciar el progreso, las respuestas guardadas y los intentos de evaluación de este dispositivo?')){localStorage.removeItem(KEY);localStorage.removeItem('forum1');localStorage.removeItem('forum2');location.reload()}});
